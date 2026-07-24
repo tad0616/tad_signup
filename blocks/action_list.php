@@ -1,6 +1,12 @@
 <?php
 use XoopsModules\Tadtools\Utility;
+if (! class_exists('XoopsModules\Tadtools\Utility')) {
+    require XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+}
 use XoopsModules\Tad_signup\Tad_signup_actions;
+if (! class_exists('XoopsModules\Tad_signup\Tad_signup_actions')) {
+    require XOOPS_ROOT_PATH . '/modules/tad_signup/preloads/autoloader.php';
+}
 
 // 可報名活動一覽
 function action_list($options)

@@ -165,7 +165,7 @@ class Tad_signup_data
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_signup_data') . '` SET
         `signup_date` = NOW()
         WHERE `id` = ? AND `uid` = ?';
-        if (Utility::query($sql, 'ii', [$id, $now_uid])) {
+        if (Utility::query($sql, 'ii', [$id, $now_uid], true, false, null, true)) {
             $TadDataCenter = new TadDataCenter('tad_signup');
             $TadDataCenter->set_col('id', $id);
             $TadDataCenter->saveData();
@@ -188,7 +188,7 @@ class Tad_signup_data
         $now_uid = $xoopsUser ? $xoopsUser->uid() : 0;
 
         $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_signup_data') . '` WHERE `id` = ? AND `uid` = ?';
-        if (Utility::query($sql, 'ii', [$id, $now_uid])) {
+        if (Utility::query($sql, 'ii', [$id, $now_uid], true, false, null, true)) {
             $TadDataCenter = new TadDataCenter('tad_signup');
             $TadDataCenter->set_col('id', $id);
             $TadDataCenter->delData();
