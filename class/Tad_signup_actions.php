@@ -1,6 +1,7 @@
 <?php
 namespace XoopsModules\Tad_signup;
 
+use Xmf\Request;
 use XoopsModules\Tadtools\BootstrapTable;
 use XoopsModules\Tadtools\CkEditor;
 use XoopsModules\Tadtools\FormValidator;
@@ -13,111 +14,197 @@ use XoopsModules\Tad_signup\Tad_signup_data;
 
 class Tad_signup_actions
 {
+    //目前登入者 uid，未登入為 0
+    public static function current_uid()
+    {
+        global $xoopsUser;
+        return (isset($xoopsUser) && is_object($xoopsUser)) ? (int) $xoopsUser->uid() : 0;
+    }
+
+    //是否為模組管理員（session 由 interface.php 依目前登入者重算，後台進入時亦會綁定 uid）
+    public static function is_admin()
+    {
+        return !empty($_SESSION['tad_signup_adm']);
+    }
+
+    //是否可管理此活動：活動擁有者或模組管理員
+    public static function can_manage($action)
+    {
+        if (empty($action) || !is_array($action)) {
+            return false;
+        }
+        $now_uid = self::current_uid();
+        return self::is_admin() || ($now_uid > 0 && (int) ($action['uid'] ?? 0) === $now_uid);
+    }
+
+    //無管理權限時導回並顯示權限不足（伺服器端驗歸屬，不靠隱藏按鈕）
+    public static function require_manage($action)
+    {
+        if (empty($action) || !is_array($action)) {
+            redirect_header($_SERVER['PHP_SELF'], 3, _MD_TAD_SIGNUP_ACTION_NOT_FOUND);
+        }
+        if (!self::can_manage($action)) {
+            redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+        }
+        return $action;
+    }
+
+    //狀態變更只接受 POST 並驗證權杖（權杖須放在 POST body）
+    public static function require_post_token()
+    {
+        if ('POST' !== strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? ''))) {
+            redirect_header($_SERVER['PHP_SELF'], 3, _MD_TAD_SIGNUP_METHOD_NOT_ALLOWED);
+        }
+        Utility::xoops_security_check();
+    }
+
+    //把權杖 HTML assign 給樣板：新表單用 token，既有表單沿用 token_form（兩者為同一份 HTML）
+    public static function assign_token()
+    {
+        global $xoopsTpl;
+        if (isset($xoopsTpl) && is_object($xoopsTpl)) {
+            $token_html = $GLOBALS['xoopsSecurity']->getTokenHTML();
+            $xoopsTpl->assign('token', $token_html);
+            $xoopsTpl->assign('token_form', $token_html);
+        }
+    }
+
+    //富文字淨化：優先 HTMLPurifier，2.5.x 無 HTMLPurifier 時用 Xmf\FilterInput 白名單，再不行全跳脫
+    public static function clean_html($html)
+    {
+        $html = (string) ($html ?? '');
+        if ('' === trim($html)) {
+            return '';
+        }
+        if (class_exists('HTMLPurifier') && class_exists('HTMLPurifier_Config')) {
+            try {
+                static $purifier = null;
+                if (null === $purifier) {
+                    $config = \HTMLPurifier_Config::createDefault();
+                    //不寫入快取檔，避免目錄權限問題
+                    $config->set('Cache.DefinitionImpl', null);
+                    $config->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true]);
+                    $purifier = new \HTMLPurifier($config);
+                }
+                return $purifier->purify($html);
+            } catch (\Throwable $e) {
+                //落入下方白名單清理
+            }
+        }
+        if (class_exists('Xmf\\FilterInput')) {
+            $tags = ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'a', 'ul', 'ol', 'li', 'blockquote', 'h2', 'h3', 'h4', 'h5', 'h6', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'span', 'div', 'img', 'hr', 'pre', 'code'];
+            $attrs = ['href', 'title', 'target', 'rel', 'src', 'alt', 'width', 'height', 'class', 'colspan', 'rowspan'];
+            return \Xmf\FilterInput::getInstance($tags, $attrs, 0, 0, 1)->process($html);
+        }
+        return htmlspecialchars($html, ENT_QUOTES, 'UTF-8');
+    }
+
+    //下載檔名淨化：移除路徑與控制字元
+    public static function safe_filename($name, $fallback = 'tad_signup')
+    {
+        $name = preg_replace('/[\/\\\\:*?"<>|\x00-\x1F\x7F]/u', '_', (string) $name);
+        $name = trim((string) $name, " .\t\n\r\0\x0B");
+        return '' !== $name ? $name : $fallback;
+    }
+
     //列出所有資料
     public static function index($only_enable = true)
     {
-        global $xoopsTpl, $xoopsUser;
+        global $xoopsTpl;
 
         $all_data = self::get_all($only_enable);
         $xoopsTpl->assign('all_data', $all_data);
-
-        $now_uid = $xoopsUser ? $xoopsUser->uid() : 0;
-        $xoopsTpl->assign("now_uid", $now_uid);
+        $xoopsTpl->assign('now_uid', self::current_uid());
+        self::assign_token();
     }
 
     //編輯表單
     public static function create($id = '')
     {
-        global $xoopsTpl, $xoopsUser;
-        if (!$_SESSION['can_add']) {
+        global $xoopsTpl;
+        if (empty($_SESSION['can_add']) && !self::is_admin()) {
             redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
         }
 
-        $uid = $xoopsUser ? $xoopsUser->uid() : 0;
+        $uid = self::current_uid();
+        $detail = '';
         if ($id) {
-            //抓取預設值
-            $db_values = empty($id) ? [] : self::get($id);
-
-            if ($uid != $db_values['uid'] && !$_SESSION['tad_signup_adm']) {
-                redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
-            }
-
-            $db_values['number'] = empty($id) ? 50 : $db_values['number'];
-            $db_values['enable'] = empty($id) ? 1 : $db_values['enable'];
-
-            foreach ($db_values as $col_name => $col_val) {
-                $$col_name = $col_val;
-                $xoopsTpl->assign($col_name, $col_val);
+            //抓取預設值，編輯限活動擁有者或模組管理員
+            $db_values = self::require_manage(self::get($id));
+            $detail = (string) ($db_values['detail'] ?? '');
+            foreach (['id', 'title', 'detail', 'action_date', 'end_date', 'number', 'setup', 'uid', 'enable', 'candidate'] as $col_name) {
+                $xoopsTpl->assign($col_name, $db_values[$col_name] ?? '');
             }
         } else {
-            $xoopsTpl->assign("uid", $uid);
+            $xoopsTpl->assign('uid', $uid);
+            $xoopsTpl->assign('number', 50);
+            $xoopsTpl->assign('enable', 1);
         }
 
-        $op = empty($id) ? "tad_signup_actions_store" : "tad_signup_actions_update";
+        $op = empty($id) ? 'tad_signup_actions_store' : 'tad_signup_actions_update';
         $xoopsTpl->assign('next_op', $op);
+        self::assign_token();
 
         //套用formValidator驗證機制
-        $formValidator = new FormValidator("#myForm", true);
+        $formValidator = new FormValidator('#myForm', true);
         $formValidator->render();
-
-        //加入Token安全機制
-        include_once XOOPS_ROOT_PATH . "/class/xoopsformloader.php";
-        $token = new \XoopsFormHiddenToken();
-        $token_form = $token->render();
-        $xoopsTpl->assign("token_form", $token_form);
 
         My97DatePicker::render();
         $CkEditor = new CkEditor('tad_signup', 'detail', $detail);
-        $editor = $CkEditor->render();
-        $xoopsTpl->assign("editor", $editor);
+        $xoopsTpl->assign('editor', $CkEditor->render());
 
         $TadUpFiles = new TadUpFiles('tad_signup');
         $TadUpFiles->set_col('action_id', $id);
-        $upform = $TadUpFiles->upform(true, 'upfile');
-        $xoopsTpl->assign("upform", $upform);
+        $xoopsTpl->assign('upform', $TadUpFiles->upform(true, 'upfile'));
+    }
 
+    //讀取並驗證活動表單欄位（明確白名單，不展開 $_POST；uid 不取自表單）
+    private static function read_action_input()
+    {
+        $title = trim(Request::getString('title', '', 'POST'));
+        $detail = self::clean_html(Request::getText('detail', '', 'POST'));
+        $action_date = trim(Request::getString('action_date', '', 'POST'));
+        $end_date = trim(Request::getString('end_date', '', 'POST'));
+        $number = Request::getInt('number', 0, 'POST');
+        $candidate = Request::getInt('candidate', 0, 'POST');
+        $setup = trim(Request::getText('setup', '', 'POST'));
+        $enable = Request::getInt('enable', 0, 'POST') ? 1 : 0;
+
+        $date_ok = static function ($value) {
+            $ts = strtotime((string) $value);
+            return false !== $ts && preg_match('/^\d{4}-\d{2}-\d{2}([ ]\d{2}:\d{2}(:\d{2})?)?$/', (string) $value);
+        };
+        if ('' === $title || '' === $setup || $number < 1 || $candidate < 0 || !$date_ok($action_date) || !$date_ok($end_date)) {
+            redirect_header($_SERVER['PHP_SELF'], 3, _MD_TAD_SIGNUP_INVALID_DATA);
+        }
+        //統一為 datetime 格式
+        $action_date = date('Y-m-d H:i:s', strtotime($action_date));
+        $end_date = date('Y-m-d H:i:s', strtotime($end_date));
+
+        return [$title, $detail, $action_date, $end_date, $number, $setup, $enable, $candidate];
     }
 
     //新增資料
     public static function store()
     {
         global $xoopsDB;
-        if (!$_SESSION['can_add']) {
+        if (empty($_SESSION['can_add']) && !self::is_admin()) {
             redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
         }
+        self::require_post_token();
 
-        //XOOPS表單安全檢查
-        Utility::xoops_security_check();
-
-        foreach ($_POST as $var_name => $var_val) {
-            $$var_name = $var_val;
+        list($title, $detail, $action_date, $end_date, $number, $setup, $enable, $candidate) = self::read_action_input();
+        //活動擁有者一律為目前登入者，不接受表單傳入 uid
+        $uid = self::current_uid();
+        if ($uid <= 0) {
+            redirect_header($_SERVER['PHP_SELF'], 3, _MD_TAD_SIGNUP_LOGIN_REQUIRED);
         }
-        $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_signup_actions') . '` (
-            `title`,
-            `detail`,
-            `action_date`,
-            `end_date`,
-            `number`,
-            `setup`,
-            `uid`,
-            `enable`,
-            `candidate`
-        ) VALUES (
-            ?, ?, ?, ?, ?, ?, ?, ?, ?
-        )';
-        Utility::query($sql, 'ssssisisi', [
-            $title,
-            $detail,
-            $action_date,
-            $end_date,
-            $number,
-            $setup,
-            $uid,
-            $enable,
-            $candidate,
-        ]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        //取得最後新增資料的流水編號
+        $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_signup_actions') . '` (
+            `title`, `detail`, `action_date`, `end_date`, `number`, `setup`, `uid`, `enable`, `candidate`
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
+        Utility::query($sql, 'ssssisiii', [$title, $detail, $action_date, $end_date, $number, $setup, $uid, $enable, $candidate]);
+
         $id = $xoopsDB->getInsertId();
 
         $TadUpFiles = new TadUpFiles('tad_signup');
@@ -130,7 +217,7 @@ class Tad_signup_actions
     //以流水號秀出某筆資料內容
     public static function show($id = '')
     {
-        global $xoopsTpl, $xoopsUser;
+        global $xoopsTpl;
 
         if (empty($id)) {
             return;
@@ -138,111 +225,114 @@ class Tad_signup_actions
 
         $id = (int) $id;
         $data = self::get($id, true);
+        if (empty($data)) {
+            redirect_header($_SERVER['PHP_SELF'], 3, _MD_TAD_SIGNUP_ACTION_NOT_FOUND);
+        }
+        $can_manage = self::can_manage($data);
+        //停用活動僅擁有者／管理員可檢視
+        if (empty($data['enable']) && !$can_manage) {
+            redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+        }
 
         foreach ($data as $col_name => $col_val) {
             $xoopsTpl->assign($col_name, $col_val);
         }
+        $xoopsTpl->assign('can_manage', $can_manage);
+        $xoopsTpl->assign('now_uid', self::current_uid());
+        self::assign_token();
 
+        //刪除確認改以 POST 送出，權杖隨表單欄位送出（不放在實際請求網址）
         $SweetAlert = new SweetAlert();
-        $SweetAlert->render("del_action", "index.php?op=tad_signup_actions_destroy&id=", 'id');
+        $SweetAlert->method = 'post';
+        $token = $GLOBALS['xoopsSecurity']->createToken();
+        //後台刪除送往 admin/main.php，前台送往 index.php
+        $destroy_url = (false !== strpos((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '/admin/')) ? 'main.php' : 'index.php';
+        $SweetAlert->render('del_action', $destroy_url . '?op=tad_signup_actions_destroy&XOOPS_TOKEN_REQUEST=' . urlencode($token) . '&id=', 'id');
 
+        //報名名單：管理者看全部，一般使用者僅看自己的報名
         $signup = Tad_signup_data::get_all($id, null, true);
+        if (!$can_manage) {
+            $now_uid = self::current_uid();
+            $signup = array_values(array_filter($signup, static function ($row) use ($now_uid) {
+                return $now_uid > 0 && (int) ($row['uid'] ?? 0) === $now_uid;
+            }));
+        }
         $xoopsTpl->assign('signup', $signup);
-
-        $statistics = Tad_signup_data::statistics($data['setup'], $signup);
-        $xoopsTpl->assign('statistics', $statistics);
+        $xoopsTpl->assign('statistics', $can_manage ? Tad_signup_data::statistics($data['setup'], $signup) : []);
 
         BootstrapTable::render();
 
-        $now_uid = $xoopsUser ? $xoopsUser->uid() : 0;
-        $xoopsTpl->assign("now_uid", $now_uid);
-
         $TadDataCenter = new TadDataCenter('tad_signup');
-        $titles = $TadDataCenter->getAllColItems($data['setup']);
-        $xoopsTpl->assign("titles", $titles);
+        $xoopsTpl->assign('titles', $TadDataCenter->getAllColItems($data['setup']));
     }
 
     //更新某一筆資料
     public static function update($id = '')
     {
-        global $xoopsDB, $xoopsUser;
-        if (!$_SESSION['can_add']) {
-            redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
-        }
+        global $xoopsDB;
+        self::require_post_token();
 
-        //XOOPS表單安全檢查
-        Utility::xoops_security_check();
+        //以資料庫中的活動擁有者判權，不以表單傳入的 uid 判權
+        $action = self::require_manage(self::get((int) $id));
+        list($title, $detail, $action_date, $end_date, $number, $setup, $enable, $candidate) = self::read_action_input();
 
-        foreach ($_POST as $var_name => $var_val) {
-            $$var_name = $var_val;
-        }
-        $now_uid = $xoopsUser ? $xoopsUser->uid() : 0;
-        if ($uid != $now_uid && !$_SESSION['tad_signup_adm']) {
-            redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
-        }
-
+        //uid 維持原擁有者，不因管理員編輯而變更歸屬
         $sql = 'UPDATE `' . $xoopsDB->prefix('tad_signup_actions') . '` SET
-        `title` = ?,
-        `detail` = ?,
-        `action_date` = ?,
-        `end_date` = ?,
-        `number` = ?,
-        `setup` = ?,
-        `uid` = ?,
-        `enable` = ?,
-        `candidate` = ?
+        `title` = ?, `detail` = ?, `action_date` = ?, `end_date` = ?, `number` = ?, `setup` = ?, `enable` = ?, `candidate` = ?
         WHERE `id` = ?';
-        Utility::query($sql, 'ssssisisii', [$title, $detail, $action_date, $end_date, $number, $setup, $uid, $enable, $candidate, $id]) or Utility::web_error($sql, __FILE__, __LINE__);
+        Utility::query($sql, 'ssssisiii', [$title, $detail, $action_date, $end_date, $number, $setup, $enable, $candidate, (int) $action['id']]);
 
         $TadUpFiles = new TadUpFiles('tad_signup');
-        $TadUpFiles->set_col('action_id', $id);
+        $TadUpFiles->set_col('action_id', (int) $action['id']);
         $TadUpFiles->upload_file('upfile', '1280', '240', '', null, true);
-        return $id;
+        return (int) $action['id'];
     }
 
     //刪除某筆資料資料
     public static function destroy($id = '')
     {
-        global $xoopsDB, $xoopsUser;
-        if (!$_SESSION['can_add']) {
-            redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
-        }
+        global $xoopsDB;
+        self::require_post_token();
 
-        if (empty($id)) {
-            return;
-        }
-
-        $action = self::get($id);
-        $now_uid = $xoopsUser ? $xoopsUser->uid() : 0;
-        if ($action['uid'] != $now_uid && !$_SESSION['tad_signup_adm']) {
-            redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
-        }
+        $action = self::require_manage(self::get((int) $id));
 
         $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_signup_actions') . '` WHERE `id` = ?';
-        Utility::query($sql, 'i', [$id]) or Utility::web_error($sql, __FILE__, __LINE__);
+        $affected = Utility::query($sql, 'i', [(int) $action['id']], true, false, null, true);
+        if (!$affected) {
+            redirect_header($_SERVER['PHP_SELF'], 3, _MD_TAD_SIGNUP_ACTION_NOT_FOUND);
+        }
 
         $TadUpFiles = new TadUpFiles('tad_signup');
-        $TadUpFiles->set_col('action_id', $id);
+        $TadUpFiles->set_col('action_id', (int) $action['id']);
         $TadUpFiles->del_files();
     }
 
-    //以流水號取得某筆資料
+    //以流水號取得某筆資料，查無資料回傳 null
     public static function get($id = '', $filter = false)
     {
         global $xoopsDB;
 
-        if (empty($id)) {
-            return;
+        $id = (int) $id;
+        if ($id <= 0) {
+            return null;
         }
 
         $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_signup_actions') . '` WHERE `id` = ?';
-        $result = Utility::query($sql, 'i', [$id]) or Utility::web_error($sql, __FILE__, __LINE__);
-
+        $result = Utility::query($sql, 'i', [$id]);
         $data = $xoopsDB->fetchArray($result);
+        if (empty($data)) {
+            return null;
+        }
+
+        //已報名人數以 COUNT 彙總，不全載報名名單
+        $count_sql = 'SELECT COUNT(*) FROM `' . $xoopsDB->prefix('tad_signup_data') . '` WHERE `action_id` = ?';
+        $count_result = Utility::query($count_sql, 'i', [$id]);
+        $data['signup_count'] = (int) ($xoopsDB->fetchRow($count_result)[0] ?? 0);
+
         if ($filter) {
             $myts = \MyTextSanitizer::getInstance();
-            $data['detail'] = $myts->displayTarea($data['detail'], 1, 0, 0, 0, 0);
-            $data['title'] = $myts->htmlSpecialChars($data['title']);
+            $data['detail'] = self::clean_html($myts->displayTarea((string) $data['detail'], 1, 0, 0, 0, 0));
+            //標題為純文字，由樣板 |escape 跳脫（匯出端各自跳脫），此處不預先編碼避免雙重編碼
         }
 
         $TadUpFiles = new TadUpFiles('tad_signup');
@@ -253,34 +343,59 @@ class Tad_signup_actions
     }
 
     //取得所有資料陣列
-    public static function get_all($only_enable = true, $auto_key = false, $show_number = 0, $order = ", `action_date` desc")
+    public static function get_all($only_enable = true, $auto_key = false, $show_number = 0, $order = ', `action_date` desc')
     {
         global $xoopsDB, $xoopsModuleConfig, $xoopsTpl;
         $myts = \MyTextSanitizer::getInstance();
 
-        $and_enable = $only_enable ? "and `enable` = '1' and `end_date` >= now() " : '';
+        //排序僅接受允許清單（區塊設定值），避免任意 SQL 片段
+        $allowed_orders = [
+            ', `action_date` desc' => ', `action_date` DESC',
+            ', `action_date`' => ', `action_date` ASC',
+            ', `end_date` desc' => ', `end_date` DESC',
+            ', `end_date`' => ', `end_date` ASC',
+        ];
+        $order_sql = $allowed_orders[strtolower(trim((string) $order))] ?? ', `action_date` DESC';
 
-        $limit = $show_number ? "limit 0, $show_number" : '';
-        $sql = "select * from `" . $xoopsDB->prefix("tad_signup_actions") . "` where 1 $and_enable order by `enable` $order $limit";
+        $and_enable = $only_enable ? "AND `enable` = '1' AND `end_date` >= NOW() " : '';
+        $show_number = max(0, (int) $show_number);
+        $limit = $show_number ? "LIMIT 0, {$show_number}" : '';
+        $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_signup_actions') . "` WHERE 1 {$and_enable} ORDER BY `enable`{$order_sql} {$limit}";
 
-        if (!$show_number && !$_SESSION['api_mode']) {
-            //Utility::getPageBar($原sql語法, 每頁顯示幾筆資料, 最多顯示幾個頁數選項);
-            $PageBar = Utility::getPageBar($sql, $xoopsModuleConfig['show_number'], 10);
-            $bar = $PageBar['bar'];
+        if (!$show_number && empty($_SESSION['api_mode']) && isset($xoopsTpl) && is_object($xoopsTpl)) {
+            $PageBar = Utility::getPageBar($sql, $xoopsModuleConfig['show_number'] ?? 20, 10);
+            $xoopsTpl->assign('bar', $PageBar['bar']);
+            $xoopsTpl->assign('total', $PageBar['total']);
             $sql = $PageBar['sql'];
-            $total = $PageBar['total'];
-            $xoopsTpl->assign('bar', $bar);
-            $xoopsTpl->assign('total', $total);
         }
 
         $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
-        $data_arr = [];
+        $rows = [];
         while ($data = $xoopsDB->fetchArray($result)) {
-            $data['title'] = $myts->htmlSpecialChars($data['title']);
-            $data['detail'] = $myts->displayTarea($data['detail'], 1, 0, 0, 0, 0);
-            $data['signup_count'] = count(Tad_signup_data::get_all($data['id']));
+            $rows[] = $data;
+        }
 
-            if ($_SESSION['api_mode'] or $auto_key) {
+        //報名人數一次彙總查詢，避免逐列全載報名名單（N+1）
+        $counts = [];
+        if (!empty($rows)) {
+            $ids = array_map(static function ($row) {
+                return (int) $row['id'];
+            }, $rows);
+            $placeholders = implode(',', array_fill(0, count($ids), '?'));
+            $count_sql = 'SELECT `action_id`, COUNT(*) AS `cnt` FROM `' . $xoopsDB->prefix('tad_signup_data') . "` WHERE `action_id` IN ({$placeholders}) GROUP BY `action_id`";
+            $count_result = Utility::query($count_sql, str_repeat('i', count($ids)), $ids);
+            while ($count_row = $xoopsDB->fetchArray($count_result)) {
+                $counts[(int) $count_row['action_id']] = (int) $count_row['cnt'];
+            }
+        }
+
+        $data_arr = [];
+        foreach ($rows as $data) {
+            //標題為純文字，由樣板 |escape 跳脫（匯出端各自跳脫），此處不預先編碼避免雙重編碼
+            $data['detail'] = self::clean_html($myts->displayTarea((string) $data['detail'], 1, 0, 0, 0, 0));
+            $data['signup_count'] = $counts[(int) $data['id']] ?? 0;
+
+            if (!empty($_SESSION['api_mode']) || $auto_key) {
                 $data_arr[] = $data;
             } else {
                 $data_arr[$data['id']] = $data;
@@ -289,43 +404,34 @@ class Tad_signup_actions
         return $data_arr;
     }
 
-    //複製活動
+    //複製活動（限活動擁有者或模組管理員，複製後歸屬目前登入者且預設停用）
     public static function copy($id)
     {
-        global $xoopsDB, $xoopsUser;
-        if (!$_SESSION['can_add']) {
-            redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
-        }
+        global $xoopsDB;
+        self::require_post_token();
 
-        $action = self::get($id);
-        $uid = $xoopsUser->uid();
+        $action = self::require_manage(self::get((int) $id));
+        $uid = self::current_uid();
+        if ($uid <= 0) {
+            redirect_header($_SERVER['PHP_SELF'], 3, _MD_TAD_SIGNUP_LOGIN_REQUIRED);
+        }
         $end_date = date('Y-m-d 17:30:00', strtotime('+2 weeks'));
         $action_date = date('Y-m-d 09:00:00', strtotime('+16 days'));
         $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_signup_actions') . '` (
-            `title`,
-            `detail`,
-            `action_date`,
-            `end_date`,
-            `number`,
-            `setup`,
-            `uid`,
-            `enable`,
-            `candidate`
+            `title`, `detail`, `action_date`, `end_date`, `number`, `setup`, `uid`, `enable`, `candidate`
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
-        Utility::query($sql, 'ssssisisi', [
+        Utility::query($sql, 'ssssisiii', [
             $action['title'] . '_copy',
             $action['detail'],
             $action_date,
             $end_date,
-            $action['number'],
+            (int) $action['number'],
             $action['setup'],
             $uid,
-            '0',
-            $action['candidate'],
-        ]) or Utility::web_error($sql, __FILE__, __LINE__);
+            0,
+            (int) $action['candidate'],
+        ]);
 
-        //取得最後新增資料的流水編號
-        $id = $xoopsDB->getInsertId();
-        return $id;
+        return $xoopsDB->getInsertId();
     }
 }

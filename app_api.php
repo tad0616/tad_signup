@@ -14,7 +14,7 @@ $api = new Tad_signup_api($token);
 switch ($op) {
     // 取得所有活動
     case 'tad_signup_actions_index':
-        echo $api->tad_signup_actions_index($xoopsModuleConfig['only_enable']);
+        echo $api->tad_signup_actions_index($xoopsModuleConfig['only_enable'] ?? true);
         break;
 
     // 取得活動所有報名資料
@@ -26,3 +26,6 @@ switch ($op) {
         echo $api->user();
         break;
 }
+
+//API 模式僅限本次請求，避免殘留 session 影響前台分頁
+unset($_SESSION['api_mode']);

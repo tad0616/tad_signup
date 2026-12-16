@@ -2,10 +2,21 @@
 use Xmf\Request;
 use XoopsModules\Tadtools\TadDataCenter;
 use XoopsModules\Tadtools\Utility;
+use XoopsModules\Tad_signup\Tad_signup_actions;
 require_once __DIR__ . '/header.php';
+
+//欄位設定編輯器僅供可開設活動者或模組管理員使用
+if (empty($_SESSION['can_add']) && !Tad_signup_actions::is_admin()) {
+    redirect_header('index.php', 3, _TAD_PERMISSION_DENIED);
+}
+$esc = static function ($value) {
+    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+};
 
 /*-----------變數過濾----------*/
 $setup = Request::getText('setup');
+$allCol = '';
+$i = -1;
 
 if ($setup) {
     $setup = urldecode($setup);
@@ -13,12 +24,9 @@ if ($setup) {
     $allCol = '';
     $setups = \explode("\n", $setup);
     $sort = 0;
-    foreach ($setups as $i => $setup) {
-        foreach ($TadDataCenter->col_kind as $col_kind => $colv) {
-            $is_col = 'is' . ucfirst($col_kind);
-            $$is_col = '';
-        }
-        $col = $TadDataCenter->getColSetup($setup);
+    foreach ($setups as $i => $setup_line) {
+        $selected = [];
+        $col = $TadDataCenter->getColSetup($setup_line);
 
         $attrs = [];
         if (in_array($col['kind'], ['radio', 'checkbox', 'select'])) {
@@ -32,8 +40,19 @@ if ($setup) {
         }
 
         $checked = $col['require'] ? 'checked' : '';
-        $is_col = 'is' . ucfirst($col['kind']);
-        $$is_col = 'selected';
+        $selected[$col['kind']] = 'selected';
+        //反射輸出跳脫，避免 setup 內容夾帶標籤
+        $label = $esc($col['label']);
+        $optionsText = $esc($optionsText);
+        $col_value = $esc(is_array($col['value']) ? implode(',', $col['value']) : $col['value']);
+        $col_help = $esc($col['help']);
+        $isText = $selected['text'] ?? '';
+        $isCheckbox = $selected['checkbox'] ?? '';
+        $isRadio = $selected['radio'] ?? '';
+        $isTextarea = $selected['textarea'] ?? '';
+        $isSelect = $selected['select'] ?? '';
+        $isHidden = $selected['hidden'] ?? '';
+        $isConst = $selected['const'] ?? '';
 
         $allCol .= <<<EOF
 <tr id="form_data{$i}">
@@ -41,7 +60,7 @@ if ($setup) {
         <input type="checkbox" id="require{$i}" value="*" $checked>
     </td>
     <td>
-        <input class="form-control form-control-sm" type="text" id="label{$i}" value="{$col['label']}">
+        <input class="form-control form-control-sm" type="text" id="label{$i}" value="{$label}">
     </td>
     <td>
         <select id="form_tag{$i}" class="form-control form-select form-control form-select-sm" placeholder="請輸入type">
@@ -58,10 +77,10 @@ if ($setup) {
         <input class="form-control form-control-sm" type="text" id="option{$i}" value="$optionsText">
     </td>
     <td>
-        <input class="form-control form-control-sm" type="text" id="value{$i}" value="{$col['value']}">
+        <input class="form-control form-control-sm" type="text" id="value{$i}" value="{$col_value}">
     </td>
     <td>
-        <input class="form-control form-control-sm" type="text" id="help{$i}" value="{$col['help']}">
+        <input class="form-control form-control-sm" type="text" id="help{$i}" value="{$col_help}">
     </td>
     <td>
         <a href="#" id="{$i}" class="text-danger remove_me">

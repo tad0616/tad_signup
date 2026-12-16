@@ -1,41 +1,63 @@
 <?php
-//搜尋程式
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
 
+if (!class_exists('XoopsModules\\Tadtools\\Utility')) {
+    require XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+}
+
+use XoopsModules\Tadtools\Utility;
+
+//搜尋程式（綁定參數、andor 允許清單、停用活動不可搜、LIKE 萬用字元跳脫）
 function tad_signup_search($queryarray, $andor, $limit, $offset, $userid)
 {
     global $xoopsDB;
 
+    $andor = ('OR' === strtoupper((string) $andor)) ? 'OR' : 'AND';
+    $limit = max(0, (int) $limit);
+    $offset = max(0, (int) $offset);
+    $userid = (int) $userid;
+
+    $sql = 'SELECT `id`, `title`, `action_date`, `uid` FROM `' . $xoopsDB->prefix('tad_signup_actions') . "` WHERE `enable` = '1'";
+    $types = '';
+    $params = [];
+    if ($userid > 0) {
+        $sql .= ' AND `uid` = ?';
+        $types .= 'i';
+        $params[] = $userid;
+    }
+    $keywords = [];
     if (is_array($queryarray)) {
-        foreach ($queryarray as $k => $v) {
-            $arr[$k] = $xoopsDB->escape($v);
+        foreach ($queryarray as $keyword) {
+            $keyword = trim((string) $keyword);
+            if ('' !== $keyword) {
+                $keywords[] = $keyword;
+            }
         }
-        $queryarray = $arr;
-    } else {
-        $queryarray = [];
     }
-    $sql = "SELECT `id`,`title`,`action_date`, `uid` FROM " . $xoopsDB->prefix("tad_signup_actions") . " WHERE 1";
-    if ($userid != 0) {
-        $sql .= " AND uid=" . $userid . " ";
-    }
-    if (is_array($queryarray) && $count = count($queryarray)) {
-        $sql .= " AND ((`title` LIKE '%{$queryarray[0]}%'  OR `detail` LIKE '%{$queryarray[0]}%' )";
-        for ($i = 1; $i < $count; $i++) {
-            $sql .= " $andor ";
-            $sql .= "(`title` LIKE '%{$queryarray[$i]}%' OR  `detail` LIKE '%{$queryarray[$i]}%' )";
+    if (!empty($keywords)) {
+        $conditions = [];
+        foreach ($keywords as $keyword) {
+            //跳脫 LIKE 萬用字元，配合 ESCAPE 使用
+            $pattern = '%' . addcslashes($keyword, '\\%_') . '%';
+            $conditions[] = "(`title` LIKE ? ESCAPE '\\\\' OR `detail` LIKE ? ESCAPE '\\\\')";
+            $types .= 'ss';
+            $params[] = $pattern;
+            $params[] = $pattern;
         }
-        $sql .= ") ";
+        $sql .= ' AND (' . implode(" {$andor} ", $conditions) . ')';
     }
-    $sql .= "ORDER BY `action_date` DESC";
-    $result = $xoopsDB->query($sql, $limit, $offset);
-    $ret = array();
-    $i = 0;
+    $sql .= " ORDER BY `action_date` DESC LIMIT {$offset}, {$limit}";
+
+    $result = Utility::query($sql, $types, $params);
+    $ret = [];
     while ($myrow = $xoopsDB->fetchArray($result)) {
-        $ret[$i]['image'] = "images/signup.png";
-        $ret[$i]['link'] = "index.php?id=" . $myrow['id'];
-        $ret[$i]['title'] = $myrow['title'];
-        $ret[$i]['time'] = strtotime($myrow['action_date']);
-        $ret[$i]['uid'] = $myrow['uid'];
-        $i++;
+        $ret[] = [
+            'image' => 'images/signup.png',
+            'link' => 'index.php?id=' . (int) $myrow['id'],
+            'title' => $myrow['title'],
+            'time' => strtotime((string) $myrow['action_date']),
+            'uid' => (int) $myrow['uid'],
+        ];
     }
     return $ret;
 }

@@ -27,7 +27,10 @@ xoops_cp_header();
 
 // Define Stylesheet and JScript
 $xoTheme->addStylesheet('modules/tadtools/css/iconize.css');
-$xoTheme->addStylesheet(XOOPS_URL . "/modules/tadtools/css/xoops_adm{$_SESSION['bootstrap']}.css");
+$bootstrap = isset($_SESSION['bootstrap']) ? (string) $_SESSION['bootstrap'] : '';
+$xoTheme->addStylesheet(XOOPS_URL . "/modules/tadtools/css/xoops_adm{$bootstrap}.css");
 $xoTheme->addStylesheet('modules/' . $xoopsModule->getVar('dirname') . '/css/module.css');
 $xoTheme->addStylesheet('modules/' . $xoopsModule->getVar('dirname') . '/css/admin.css');
+//後台由核心驗證模組管理權限；session 綁定目前登入者，前台 interface.php 會依登入者重算
 $_SESSION['tad_signup_adm'] = true;
+$_SESSION['tad_signup_perm_uid'] = (isset($xoopsUser) && is_object($xoopsUser)) ? (int) $xoopsUser->uid() : 0;

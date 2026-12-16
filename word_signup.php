@@ -9,12 +9,10 @@ use XoopsModules\Tad_signup\Tad_signup_data;
 /*-----------引入檔案區--------------*/
 require_once __DIR__ . '/header.php';
 
-if (!$_SESSION['can_add']) {
-    redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
-}
-
 $id = Request::getInt('id');
-$action = Tad_signup_actions::get($id);
+
+//簽到表含報名個資，限活動擁有者或模組管理員
+$action = Tad_signup_actions::require_manage(Tad_signup_actions::get($id));
 
 require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/autoload.php';
 $phpWord = new PhpWord();
@@ -64,7 +62,7 @@ $section->addTextBreak(1);
 $TadDataCenter = new TadDataCenter('tad_signup');
 $TadDataCenter->set_col('pdf_setup_id', $id);
 $pdf_setup_col = $TadDataCenter->getData('pdf_setup_col', 0);
-$col_arr = explode(',', $pdf_setup_col);
+$col_arr = array_values(array_intersect(explode(',', (string) $pdf_setup_col), Tad_signup_data::get_head($action)));
 $col_count = count($col_arr);
 if (empty($col_count)) {
     $col_count = 1;
@@ -86,7 +84,7 @@ foreach ($signup as $signup_data) {
     $table->addRow();
     $table->addCell(Converter::cmToTwip(1.5), $cellStyle)->addText($i, $fontStyle, $paraStyle);
     foreach ($col_arr as $col_name) {
-        $table->addCell(Converter::cmToTwip($w), $cellStyle)->addText(implode('、', $signup_data['tdc'][$col_name]), $fontStyle, $paraStyle);
+        $table->addCell(Converter::cmToTwip($w), $cellStyle)->addText(implode('、', array_map(static function ($value) { return is_scalar($value) ? (string) $value : ''; }, (array) ($signup_data['tdc'][$col_name] ?? []))), $fontStyle, $paraStyle);
     }
 
     $table->addCell(Converter::cmToTwip(4.5), $cellStyle)->addText('', $fontStyle, $paraStyle);
@@ -95,6 +93,6 @@ foreach ($signup as $signup_data) {
 
 $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
 header('Content-Type: application/vnd.ms-word');
-header("Content-Disposition: attachment;filename={$title}.docx");
+header('Content-Disposition: attachment; filename="tad_signup_' . (int) $action['id'] . '.docx"; filename*=UTF-8\'\'' . rawurlencode(Tad_signup_actions::safe_filename($title) . '.docx'));
 header('Cache-Control: max-age=0');
 $objWriter->save('php://output');

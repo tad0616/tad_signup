@@ -1,118 +1,479 @@
-.c {
+/* tad_signup 模組樣式：campus-fresh（清新活潑校園）＋暖陶棕紅 AAA 配色 preset
+   主色 #7c2d12／懸停 #5c200c／面板 #faf7f5／次要字 #574c47，文字對比均 >= 7:1。
+   所有規則限定 .mod-tad_signup 命名空間，不污染全站佈景。 */
+
+.mod-tad_signup {
+  --mod-primary: #7c2d12;
+  --mod-primary-hover: #5c200c;
+  --mod-panel-bg: #faf7f5;
+  --mod-muted: #574c47;
+}
+
+.mod-tad_signup .c {
   text-align: center;
   vertical-align: middle !important;
 }
 
-.m {
+.mod-tad_signup .m {
   vertical-align: middle !important;
 }
 
-h1.my,
-h2.my,
-h1>span.my,
-h2>span.my {
+.mod-tad_signup h1.my,
+.mod-tad_signup h2.my,
+.mod-tad_signup h1 > span.my,
+.mod-tad_signup h2 > span.my {
   padding: 6px;
-  /* 離標題邊框距離 */
   text-align: left;
-  /* 文字靠左 */
   font-weight: normal;
-  /* 不要粗體 */
   font-family: HanWangMingBlack, JfOpenhuninn, 'Noto Sans TC', Mamelon;
-  color: rgb(33, 51, 51);
-  /* 字型 */
-  /* background: -webkit-linear-gradient(rgb(89, 112, 134), rgb(33, 51, 51)); */
-  /* 漸層顏色 */
-  /* -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent; */
-
+  color: #213333;
 }
 
-h3.my,
-h4.my,
-h5.my,
-h3>span.my,
-h4>span.my,
-h5>span.my {
+.mod-tad_signup h3.my,
+.mod-tad_signup h4.my,
+.mod-tad_signup h5.my,
+.mod-tad_signup h3 > span.my,
+.mod-tad_signup h4 > span.my,
+.mod-tad_signup h5 > span.my {
   padding: 6px;
-  /* 離標題邊框距離 */
   text-align: left;
-  /* 文字靠左 */
   font-weight: normal;
-  /* 不要粗體 */
   font-family: JfOpenhuninn, 'Noto Sans TC', Mamelon;
-  color: rgb(92, 41, 56);
-  /* 字型 */
-  /* background: -webkit-linear-gradient(rgb(126, 92, 64), rgb(92, 41, 56)); */
-  /* 漸層顏色 */
-  /* -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent; */
+  color: #5c2938;
 }
 
-.my-title {
+.mod-tad_signup .my-title {
   padding: 6px;
-  /* 離標題邊框距離 */
   text-align: left;
-  /* 文字靠左 */
   font-weight: normal;
-  /* 不要粗體 */
   font-family: JfOpenhuninn, 'Noto Sans TC', Mamelon;
   color: #3a322e;
 }
 
-.my-border {
+.mod-tad_signup .my-border {
   padding: 12px 20px;
-  border: 1px solid rgb(225, 225, 225);
-  border-radius: 8px;
-  background: rgb(245, 245, 245);
-  /* box-shadow: 0px 0px 6px 1px rgba(37, 37, 37, 0.2); */
+  border: 1px solid #d8d2ce;
+  border-radius: 12px;
+  background: var(--mod-panel-bg);
   margin: 10px auto;
 }
 
-.my-sm-border {
+.mod-tad_signup .my-sm-border {
   padding: 6px 10px 8px 10px;
-  border: 1px solid rgb(225, 225, 225);
-  border-radius: 4px;
-  background: rgb(245, 245, 245);
+  border: 1px solid #d8d2ce;
+  border-radius: 8px;
+  background: var(--mod-panel-bg);
   margin: 10px auto;
 }
 
-ol {
+.mod-tad_signup ol {
   list-style-type: decimal;
   list-style-position: outside;
   padding-left: 20px;
 }
 
-ul {
+.mod-tad_signup ul {
   list-style-type: disc;
   list-style-position: outside;
   padding-left: 20px;
 }
 
-.tooltip-inner {
-  max-width: 600px;
-  font-size: 0.95em;
-  background-color: #830d48;
-  box-shadow: 2px 2px 5px 0px rgba(0, 0, 0, 0.5);
-  line-height: 1.8;
-}
-
-.tooltip.bs-tooltip-right .arrow:before {
-  border-right-color: #830d48 !important;
-}
-
-.tooltip.bs-tooltip-left .arrow:before {
-  border-left-color: #830d48 !important;
-}
-
-.tooltip.bs-tooltip-bottom .arrow:before {
-  border-bottom-color: #830d48 !important;
-}
-
-.tooltip.bs-tooltip-top .arrow:before {
-  border-top-color: #830d48 !important;
-}
-
-.bar {
+.mod-tad_signup .bar {
   text-align: center;
   margin: 3em auto;
+}
+
+/* 連結：預設無底線，hover／鍵盤 focus 恢復 */
+.mod-tad_signup a {
+  color: var(--mod-primary);
+  text-decoration: none;
+}
+
+.mod-tad_signup a:hover,
+.mod-tad_signup a:focus {
+  color: var(--mod-primary-hover);
+  text-decoration: underline;
+}
+
+/* focus 可見 */
+.mod-tad_signup a:focus-visible,
+.mod-tad_signup button:focus-visible,
+.mod-tad_signup input:focus-visible,
+.mod-tad_signup select:focus-visible,
+.mod-tad_signup textarea:focus-visible {
+  outline: 3px solid #0a3d91;
+  outline-offset: 2px;
+}
+
+/* 按鈕：置中、44px 觸控目標、緊湊 padding（含 btn-sm） */
+.mod-tad_signup .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.375rem 0.75rem;
+  line-height: 1.25;
+  border-radius: 0.5rem;
+  text-decoration: none;
+}
+
+.mod-tad_signup .btn-sm {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.25rem 0.625rem;
+}
+
+.mod-tad_signup .btn-lg {
+  padding: 0.5rem 1rem;
+  border-radius: 0.75rem;
+}
+
+.mod-tad_signup .btn:hover,
+.mod-tad_signup .btn:focus {
+  text-decoration: none;
+}
+
+.mod-tad_signup .btn:disabled,
+.mod-tad_signup .btn.disabled {
+  opacity: 1;
+  background-color: #e9ecef;
+  color: #343a40;
+  border-color: #6c757d;
+  cursor: not-allowed;
+}
+
+/* 按鈕變體：逐一明確定義底色／字色／邊框與 hover／focus／active，防佈景變數造成白字淺底 */
+.mod-tad_signup .btn-primary {
+  background-color: #7c2d12;
+  color: #ffffff;
+  border: 1px solid #7c2d12;
+}
+.mod-tad_signup .btn-primary:hover,
+.mod-tad_signup .btn-primary:focus,
+.mod-tad_signup .btn-primary:active,
+.mod-tad_signup .btn-primary.active {
+  background-color: #5c200c;
+  color: #ffffff;
+  border-color: #5c200c;
+}
+
+.mod-tad_signup .btn-outline-primary {
+  background-color: #ffffff;
+  color: #7c2d12;
+  border: 1px solid #7c2d12;
+}
+.mod-tad_signup .btn-outline-primary:hover,
+.mod-tad_signup .btn-outline-primary:focus,
+.mod-tad_signup .btn-outline-primary:active,
+.mod-tad_signup .btn-outline-primary.active {
+  background-color: #5c200c;
+  color: #ffffff;
+  border-color: #5c200c;
+}
+
+.mod-tad_signup .btn-secondary {
+  background-color: #3f3f46;
+  color: #ffffff;
+  border: 1px solid #3f3f46;
+}
+.mod-tad_signup .btn-secondary:hover,
+.mod-tad_signup .btn-secondary:focus,
+.mod-tad_signup .btn-secondary:active,
+.mod-tad_signup .btn-secondary.active {
+  background-color: #27272a;
+  color: #ffffff;
+  border-color: #27272a;
+}
+
+.mod-tad_signup .btn-outline-secondary {
+  background-color: #ffffff;
+  color: #3f3f46;
+  border: 1px solid #3f3f46;
+}
+.mod-tad_signup .btn-outline-secondary:hover,
+.mod-tad_signup .btn-outline-secondary:focus,
+.mod-tad_signup .btn-outline-secondary:active,
+.mod-tad_signup .btn-outline-secondary.active {
+  background-color: #27272a;
+  color: #ffffff;
+  border-color: #27272a;
+}
+
+.mod-tad_signup .btn-success {
+  background-color: #0f5132;
+  color: #ffffff;
+  border: 1px solid #0f5132;
+}
+.mod-tad_signup .btn-success:hover,
+.mod-tad_signup .btn-success:focus,
+.mod-tad_signup .btn-success:active,
+.mod-tad_signup .btn-success.active {
+  background-color: #0a3d25;
+  color: #ffffff;
+  border-color: #0a3d25;
+}
+
+.mod-tad_signup .btn-outline-success {
+  background-color: #ffffff;
+  color: #0f5132;
+  border: 1px solid #0f5132;
+}
+.mod-tad_signup .btn-outline-success:hover,
+.mod-tad_signup .btn-outline-success:focus,
+.mod-tad_signup .btn-outline-success:active,
+.mod-tad_signup .btn-outline-success.active {
+  background-color: #0a3d25;
+  color: #ffffff;
+  border-color: #0a3d25;
+}
+
+.mod-tad_signup .btn-danger {
+  background-color: #8b0000;
+  color: #ffffff;
+  border: 1px solid #8b0000;
+}
+.mod-tad_signup .btn-danger:hover,
+.mod-tad_signup .btn-danger:focus,
+.mod-tad_signup .btn-danger:active,
+.mod-tad_signup .btn-danger.active {
+  background-color: #660000;
+  color: #ffffff;
+  border-color: #660000;
+}
+
+.mod-tad_signup .btn-outline-danger {
+  background-color: #ffffff;
+  color: #8b0000;
+  border: 1px solid #8b0000;
+}
+.mod-tad_signup .btn-outline-danger:hover,
+.mod-tad_signup .btn-outline-danger:focus,
+.mod-tad_signup .btn-outline-danger:active,
+.mod-tad_signup .btn-outline-danger.active {
+  background-color: #660000;
+  color: #ffffff;
+  border-color: #660000;
+}
+
+.mod-tad_signup .btn-warning {
+  background-color: #ffc107;
+  color: #000000;
+  border: 1px solid #8a6d00;
+}
+.mod-tad_signup .btn-warning:hover,
+.mod-tad_signup .btn-warning:focus,
+.mod-tad_signup .btn-warning:active,
+.mod-tad_signup .btn-warning.active {
+  background-color: #e0a800;
+  color: #000000;
+  border-color: #e0a800;
+}
+
+.mod-tad_signup .btn-outline-warning {
+  background-color: #ffffff;
+  color: #664d03;
+  border: 1px solid #8a6d00;
+}
+.mod-tad_signup .btn-outline-warning:hover,
+.mod-tad_signup .btn-outline-warning:focus,
+.mod-tad_signup .btn-outline-warning:active,
+.mod-tad_signup .btn-outline-warning.active {
+  background-color: #e0a800;
+  color: #000000;
+  border-color: #e0a800;
+}
+
+.mod-tad_signup .btn-info {
+  background-color: #0f5257;
+  color: #ffffff;
+  border: 1px solid #0f5257;
+}
+.mod-tad_signup .btn-info:hover,
+.mod-tad_signup .btn-info:focus,
+.mod-tad_signup .btn-info:active,
+.mod-tad_signup .btn-info.active {
+  background-color: #0a3b3f;
+  color: #ffffff;
+  border-color: #0a3b3f;
+}
+
+.mod-tad_signup .btn-outline-info {
+  background-color: #ffffff;
+  color: #0f5257;
+  border: 1px solid #0f5257;
+}
+.mod-tad_signup .btn-outline-info:hover,
+.mod-tad_signup .btn-outline-info:focus,
+.mod-tad_signup .btn-outline-info:active,
+.mod-tad_signup .btn-outline-info.active {
+  background-color: #0a3b3f;
+  color: #ffffff;
+  border-color: #0a3b3f;
+}
+
+.mod-tad_signup .btn-light {
+  background-color: #f8f9fa;
+  color: #212529;
+  border: 1px solid #6c757d;
+}
+.mod-tad_signup .btn-light:hover,
+.mod-tad_signup .btn-light:focus,
+.mod-tad_signup .btn-light:active,
+.mod-tad_signup .btn-light.active {
+  background-color: #e2e6ea;
+  color: #212529;
+  border-color: #e2e6ea;
+}
+
+.mod-tad_signup .btn-outline-light {
+  background-color: #ffffff;
+  color: #664d03;
+  border: 1px solid #6c757d;
+}
+.mod-tad_signup .btn-outline-light:hover,
+.mod-tad_signup .btn-outline-light:focus,
+.mod-tad_signup .btn-outline-light:active,
+.mod-tad_signup .btn-outline-light.active {
+  background-color: #e2e6ea;
+  color: #212529;
+  border-color: #e2e6ea;
+}
+
+.mod-tad_signup .btn-dark {
+  background-color: #212529;
+  color: #ffffff;
+  border: 1px solid #212529;
+}
+.mod-tad_signup .btn-dark:hover,
+.mod-tad_signup .btn-dark:focus,
+.mod-tad_signup .btn-dark:active,
+.mod-tad_signup .btn-dark.active {
+  background-color: #000000;
+  color: #ffffff;
+  border-color: #000000;
+}
+
+.mod-tad_signup .btn-outline-dark {
+  background-color: #ffffff;
+  color: #212529;
+  border: 1px solid #212529;
+}
+.mod-tad_signup .btn-outline-dark:hover,
+.mod-tad_signup .btn-outline-dark:focus,
+.mod-tad_signup .btn-outline-dark:active,
+.mod-tad_signup .btn-outline-dark.active {
+  background-color: #000000;
+  color: #ffffff;
+  border-color: #000000;
+}
+
+.mod-tad_signup .btn-link {
+  background-color: transparent;
+  color: #7c2d12;
+  border: 1px solid transparent;
+  text-decoration: none;
+}
+.mod-tad_signup .btn-link:hover,
+.mod-tad_signup .btn-link:focus,
+.mod-tad_signup .btn-link:active {
+  background-color: #faf7f5;
+  color: #5c200c;
+  border-color: transparent;
+  text-decoration: underline;
+}
+
+/* 範例／編輯器文字按鈕（原 div onclick 與低對比內嵌色） */
+.mod-tad_signup .tad-signup-example-btn {
+  color: #0f5132;
+}
+
+.mod-tad_signup .tad-signup-editor-btn {
+  color: #4a1259;
+}
+
+/* 狀態文字色 AAA（覆寫 Bootstrap 預設低對比色） */
+.mod-tad_signup .text-primary { color: #7c2d12 !important; }
+.mod-tad_signup .text-secondary { color: #3f3f46 !important; }
+.mod-tad_signup .text-success { color: #0f5132 !important; }
+.mod-tad_signup .text-danger { color: #8b0000 !important; }
+.mod-tad_signup .text-warning { color: #664d03 !important; }
+.mod-tad_signup .text-info { color: #0f5257 !important; }
+.mod-tad_signup .text-muted { color: #4d4d4d !important; }
+.mod-tad_signup .text-dark { color: #212529 !important; }
+
+/* 徽章 AAA */
+.mod-tad_signup .badge {
+  border-radius: 999px;
+  padding: 0.375rem 0.625rem;
+}
+.mod-tad_signup .badge.bg-primary { background-color: #7c2d12 !important; color: #ffffff !important; }
+.mod-tad_signup .badge.bg-secondary { background-color: #3f3f46 !important; color: #ffffff !important; }
+.mod-tad_signup .badge.bg-success { background-color: #0f5132 !important; color: #ffffff !important; }
+.mod-tad_signup .badge.bg-danger { background-color: #8b0000 !important; color: #ffffff !important; }
+.mod-tad_signup .badge.bg-warning { background-color: #ffc107 !important; color: #000000 !important; }
+.mod-tad_signup .badge.bg-info { background-color: #0f5257 !important; color: #ffffff !important; }
+.mod-tad_signup .badge.bg-light { background-color: #f8f9fa !important; color: #212529 !important; }
+.mod-tad_signup .badge.bg-dark { background-color: #212529 !important; color: #ffffff !important; }
+
+/* 提示面板 AAA */
+.mod-tad_signup .alert-info {
+  background-color: #eef4f4;
+  color: #0a3b3f;
+  border-color: #0f5257;
+}
+.mod-tad_signup .alert-success {
+  background-color: #eef6f1;
+  color: #0a3d25;
+  border-color: #0f5132;
+}
+.mod-tad_signup .alert-warning {
+  background-color: #fff8e1;
+  color: #664d03;
+  border-color: #8a6d00;
+}
+.mod-tad_signup .alert-danger {
+  background-color: #fbeaea;
+  color: #660000;
+  border-color: #8b0000;
+}
+
+/* 資料表：小畫面橫向捲動，不擠壓標題欄 */
+.mod-tad_signup .table-responsive {
+  overflow-x: auto;
+}
+.mod-tad_signup .tad-signup-table {
+  min-width: 640px;
+}
+.mod-tad_signup .tad-signup-table th,
+.mod-tad_signup .tad-signup-table td {
+  vertical-align: middle;
+}
+
+/* Bootstrap-Table 清爽化：去外框與直向格線 */
+.mod-tad_signup .bootstrap-table .fixed-table-container {
+  border: none;
+}
+.mod-tad_signup .bootstrap-table .table > :not(caption) > * > * {
+  border-left: none;
+  border-right: none;
+}
+
+/* 表單控制項觸控高度 */
+.mod-tad_signup .form-control,
+.mod-tad_signup .form-select {
+  min-height: 44px;
+}
+.mod-tad_signup .form-control-sm {
+  min-height: 44px;
+}
+.mod-tad_signup .form-check-input {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.mod-tad_signup .form-check-label {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
 }

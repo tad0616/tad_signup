@@ -1,46 +1,46 @@
 <?php
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
 use Xmf\Request;
 use XoopsModules\Tad_signup\Tad_signup_actions;
 use XoopsModules\Tad_signup\Tad_signup_data;
 /*-----------引入檔案區--------------*/
 require_once __DIR__ . '/header.php';
 
-if (!$_SESSION['can_add']) {
-    redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
-}
-
 $id = Request::getInt('id');
 $type = Request::getString('type');
 
-$action = Tad_signup_actions::get($id);
-if ($action['uid'] != $xoopsUser->uid()) {
-    redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
-}
+//匯出含報名個資，限活動擁有者或模組管理員
+$action = Tad_signup_actions::require_manage(Tad_signup_actions::get($id));
 
-require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel.php'; //引入 PHPExcel 物件庫
-require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel/IOFactory.php'; //引入PHPExcel_IOFactory 物件庫
-$objPHPExcel = new PHPExcel(); //實體化Excel
+// Excel 匯出改用 tad_base 的 phpoffice/phpspreadsheet，不再使用 tadtools 的 PHPExcel
+require_once XOOPS_ROOT_PATH . '/modules/tad_base/vendor/autoload.php';
+$spreadsheet = new Spreadsheet();
 //----------內容-----------//
 //設定預設工作表中一個儲存格的外觀
 $head_style = [
     'font' => [
         'bold' => true,
-        'color' => ['rgb' => '000000'],
-        // 'size' => 12,
+        'color' => ['argb' => 'FF000000'],
         'name' => 'PMingLiU',
     ],
     'alignment' => [
-        'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,
-        'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,
+        'horizontal' => Alignment::HORIZONTAL_CENTER,
+        'vertical' => Alignment::VERTICAL_CENTER,
     ],
     'fill' => [
-        'type' => PHPExcel_Style_Fill::FILL_SOLID,
-        'color' => ['rgb' => 'cfcfcf'],
+        'fillType' => Fill::FILL_SOLID,
+        'startColor' => ['argb' => 'FFCFCFCF'],
     ],
     'borders' => [
-        'allborders' => [
-            'style' => PHPExcel_Style_Border::BORDER_THIN,
-            'color' => ['rgb' => '000000'],
+        'allBorders' => [
+            'borderStyle' => Border::BORDER_THIN,
+            'color' => ['argb' => 'FF000000'],
         ],
     ],
 ];
@@ -48,43 +48,38 @@ $head_style = [
 $content_style = [
     'font' => [
         'bold' => false,
-        'color' => ['rgb' => '000000'],
-        // 'size' => 12,
+        'color' => ['argb' => 'FF000000'],
         'name' => 'PMingLiU',
     ],
     'alignment' => [
-        'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,
-        'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,
+        'horizontal' => Alignment::HORIZONTAL_CENTER,
+        'vertical' => Alignment::VERTICAL_CENTER,
     ],
-    // 'fill' => [
-    //     'type' => PHPExcel_Style_Fill::FILL_SOLID,
-    //     'color' => ['rgb' => 'ffffff'],
-    // ],
     'borders' => [
-        'allborders' => [
-            'style' => PHPExcel_Style_Border::BORDER_THIN,
-            'color' => ['rgb' => '000000'],
+        'allBorders' => [
+            'borderStyle' => Border::BORDER_THIN,
+            'color' => ['argb' => 'FF000000'],
         ],
     ],
 ];
 
 $title = $action['title'] . _MD_TAD_SIGNUP_APPLY_LIST;
-$objPHPExcel->setActiveSheetIndex(0); //設定預設顯示的工作表
-$objActSheet = $objPHPExcel->getActiveSheet(); //指定預設工作表為 $objActSheet
-$objActSheet->setTitle($title); //設定標題
-$objPHPExcel->createSheet(); //建立新的工作表，上面那三行再來一次，編號要改
+$spreadsheet->setActiveSheetIndex(0); //設定預設顯示的工作表
+$sheet = $spreadsheet->getActiveSheet(); //指定預設工作表為 $sheet
+//工作表名稱不得含 []:*?/\ 且最長 31 字
+$sheet_title = mb_substr(str_replace(['[', ']', ':', '*', '?', '/', '\\'], '_', $title), 0, 31, 'UTF-8');
+$sheet->setTitle('' !== $sheet_title ? $sheet_title : 'Sheet1'); //設定標題
 
+$widths = [];
 // 抓出標題資料
 $head = Tad_signup_data::get_head($action);
 $row = 1;
 foreach ($head as $column => $value) {
-    $objActSheet->setCellValueByColumnAndRow($column, $row, $value); //直欄從0開始，橫列從1開始
-    $objActSheet->getStyleByColumnAndRow($column, $row)->applyFromArray($head_style);
-    $len = strlen($value);
-    if (!isset($_SESSION['length'][$column])) {
-        $_SESSION['length'][$column] = $len;
-        $objActSheet->getColumnDimensionByColumn($column)->setWidth($len);
-    }
+    //一律以字串寫入，避免使用者資料被當成公式執行
+    $cell = Coordinate::stringFromColumnIndex($column + 1) . $row;
+    $sheet->setCellValueExplicit($cell, (string) $value, DataType::TYPE_STRING);
+    $sheet->getStyle($cell)->applyFromArray($head_style);
+    $widths[$column] = max($widths[$column] ?? 0, mb_strwidth((string) $value, 'UTF-8') + 2);
 }
 
 // 抓出內容部份
@@ -93,7 +88,9 @@ if ($type == 'signup') {
     foreach ($signup as $signup_data) {
         $iteam = [];
         foreach ($signup_data['tdc'] as $user_data) {
-            $iteam[] = implode('|', $user_data);
+            $iteam[] = implode('|', array_map(static function ($value) {
+                return is_scalar($value) ? (string) $value : '';
+            }, (array) $user_data));
         }
 
         if ($signup_data['accept'] === '1') {
@@ -108,31 +105,29 @@ if ($type == 'signup') {
 
         $row++;
         foreach ($iteam as $column => $value) {
-            $objActSheet->setCellValueByColumnAndRow($column, $row, $value); //直欄從0開始，橫列從1開始
-            $objActSheet->getStyleByColumnAndRow($column, $row)->applyFromArray($content_style);
-            $len = strlen($value);
-            if (!isset($_SESSION['length'][$column]) || $len > $_SESSION['length'][$column]) {
-                $_SESSION['length'][$column] = $len;
-                $objActSheet->getColumnDimensionByColumn($column)->setWidth($len);
-            }
+            $cell = Coordinate::stringFromColumnIndex($column + 1) . $row;
+            $sheet->setCellValueExplicit($cell, (string) $value, DataType::TYPE_STRING);
+            $sheet->getStyle($cell)->applyFromArray($content_style);
+            $widths[$column] = max($widths[$column] ?? 0, mb_strwidth((string) $value, 'UTF-8') + 2);
         }
     }
 }
 
-unset($_SESSION['length']);
+foreach ($widths as $column => $width) {
+    $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($column + 1))->setWidth(min($width, 50));
+}
 
-// $title = (_CHARSET === 'UTF-8') ? iconv('UTF-8', 'Big5', $title) : $title;
+$download_name = str_replace(['/', '\\', '"', "\r", "\n", "\0"], '_', $title) . '.xlsx';
 header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-header("Content-Disposition: attachment;filename={$title}.xlsx");
-header('Cache-Control: max-age=0');
-$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+header('Content-Disposition: attachment; filename="tad_signup_' . (int) $action['id'] . '.xlsx"; filename*=UTF-8\'\'' . rawurlencode($download_name));
+header('Cache-Control: private, max-age=0, must-revalidate');
+header('X-Content-Type-Options: nosniff');
+$objWriter = IOFactory::createWriter($spreadsheet, 'Xlsx');
+$objWriter->setPreCalculateFormulas(false);
 
 // 避免excel下載錯誤訊息
-for ($i = 0; $i < ob_get_level(); $i++) {
-    ob_end_flush();
+while (ob_get_level() > 0) {
+    ob_end_clean();
 }
-ob_implicit_flush(1);
-ob_clean();
-$objWriter->setPreCalculateFormulas(false);
 $objWriter->save('php://output');
 exit;

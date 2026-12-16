@@ -7,17 +7,23 @@ use \PhpOffice\PhpWord\TemplateProcessor;
 require_once __DIR__ . '/header.php';
 require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/autoload.php';
 
-if (!$_SESSION['can_add']) {
-    redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
-}
-
 $id = Request::getInt('id');
-$action = Tad_signup_actions::get($id);
+
+//匯出含報名個資，限活動擁有者或模組管理員
+$action = Tad_signup_actions::require_manage(Tad_signup_actions::get($id));
 $signup = Tad_signup_data::get_all($action['id']);
 
-$templateProcessor = new TemplateProcessor("signup.docx");
-$templateProcessor->setValue('title', $action['title']);
-$templateProcessor->setValue('detail', strip_tags($action['detail']));
+$template_file = __DIR__ . '/signup.docx';
+if (!is_file($template_file)) {
+    redirect_header('index.php?id=' . (int) $action['id'], 3, _MD_TAD_SIGNUP_EXPORT_FAILED);
+}
+//範本值一律 XML 跳脫（data 欄位保留 <w:br/> 換行，逐段跳脫後再串接）
+$esc = static function ($value) {
+    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+};
+$templateProcessor = new TemplateProcessor($template_file);
+$templateProcessor->setValue('title', $esc($action['title']));
+$templateProcessor->setValue('detail', $esc(strip_tags((string) $action['detail'])));
 $templateProcessor->setValue('action_date', $action['action_date']);
 $templateProcessor->setValue('end_date', $action['end_date']);
 $templateProcessor->setValue('number', $action['number']);
@@ -31,25 +37,27 @@ $i = 1;
 foreach ($signup as $id => $signup_data) {
     $iteam = [];
     foreach ($signup_data['tdc'] as $head => $user_data) {
-        $iteam[] = $head . '：' . implode('、', $user_data);
+        $iteam[] = $esc($head) . '：' . $esc(implode('、', array_map(static function ($value) {
+            return is_scalar($value) ? (string) $value : '';
+        }, (array) $user_data)));
     }
+    if ($signup_data['accept'] === '1') {
+        $accept = _MD_TAD_SIGNUP_ACCEPT;
+    } elseif ($signup_data['accept'] === '0') {
+        $accept = _MD_TAD_SIGNUP_NOT_ACCEPT;
+    } else {
+        $accept = _MD_TAD_SIGNUP_ACCEPT_NOT_YET;
+    }
+    $iteam[] = $accept;
     $data = implode('<w:br/>', $iteam);
 
-    if ($signup_data['accept'] === '1') {
-        $iteam[] = _MD_TAD_SIGNUP_ACCEPT;
-    } elseif ($signup_data['accept'] === '0') {
-        $iteam[] = _MD_TAD_SIGNUP_NOT_ACCEPT;
-    } else {
-        $iteam[] = _MD_TAD_SIGNUP_ACCEPT_NOT_YET;
-    }
-
     $templateProcessor->setValue("id#{$i}", $id);
-    $templateProcessor->setValue("accept#{$i}", $accept);
+    $templateProcessor->setValue("accept#{$i}", $esc($accept));
     $templateProcessor->setValue("data#{$i}", $data);
     $i++;
 }
 
 header('Content-Type: application/vnd.ms-word');
-header("Content-Disposition: attachment;filename={$action['title']}" . _MD_TAD_SIGNUP_APPLY_LIST . ".docx");
+header('Content-Disposition: attachment; filename="tad_signup_' . (int) $action['id'] . '.docx"; filename*=UTF-8\'\'' . rawurlencode(Tad_signup_actions::safe_filename($action['title'] . _MD_TAD_SIGNUP_APPLY_LIST) . '.docx'));
 header('Cache-Control: max-age=0');
 $templateProcessor->saveAs('php://output');

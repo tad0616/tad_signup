@@ -6,13 +6,10 @@ use XoopsModules\Tad_signup\Tad_signup_data;
 /*-----------引入檔案區--------------*/
 require_once __DIR__ . '/header.php';
 
-if (!$_SESSION['can_add']) {
-    redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
-}
-
 $id = Request::getInt('id');
 
-$action = Tad_signup_actions::get($id);
+//簽到表含報名個資，限活動擁有者或模組管理員
+$action = Tad_signup_actions::require_manage(Tad_signup_actions::get($id));
 
 require_once XOOPS_ROOT_PATH . '/modules/tadtools/tcpdf/tcpdf.php';
 $pdf = new TCPDF("P", "mm", "A4", true, 'UTF-8', false);
@@ -34,7 +31,7 @@ $pdf->Cell(150, 20, $action['action_date'], 0, 1);
 $TadDataCenter = new TadDataCenter('tad_signup');
 $TadDataCenter->set_col('pdf_setup_id', $id);
 $pdf_setup_col = $TadDataCenter->getData('pdf_setup_col', 0);
-$col_arr = explode(',', $pdf_setup_col);
+$col_arr = array_values(array_intersect(explode(',', (string) $pdf_setup_col), Tad_signup_data::get_head($action)));
 
 $col_count = count($col_arr);
 if (empty($col_count)) {
@@ -59,7 +56,7 @@ foreach ($signup as $signup_data) {
     $pdf2->AddPage();
     $pdf2->MultiCell(15, $h, $i, 1, 'C', false, 0, '', '', true, 0, false, true, $maxh, 'M');
     foreach ($col_arr as $col_name) {
-        $pdf2->MultiCell($w, $h, implode('、', $signup_data['tdc'][$col_name]), 1, 'C', false, 0, '', '', true, 0, false, true, $maxh, 'M');
+        $pdf2->MultiCell($w, $h, implode('、', array_map(static function ($value) { return is_scalar($value) ? (string) $value : ''; }, (array) ($signup_data['tdc'][$col_name] ?? []))), 1, 'C', false, 0, '', '', true, 0, false, true, $maxh, 'M');
     }
     $pdf2->MultiCell(55, $h, '', 1, 'C', false, 1, '', '', true, 0, false, true, $maxh, 'M');
     $height = $pdf2->getY();
@@ -74,11 +71,11 @@ foreach ($signup as $signup_data) {
 
     $pdf->MultiCell(15, $h, $i, 1, 'C', false, 0, '', '', true, 0, false, true, $maxh, 'M');
     foreach ($col_arr as $col_name) {
-        $pdf->MultiCell($w, $h, implode('、', $signup_data['tdc'][$col_name]), 1, 'C', false, 0, '', '', true, 0, false, true, $maxh, 'M');
+        $pdf->MultiCell($w, $h, implode('、', array_map(static function ($value) { return is_scalar($value) ? (string) $value : ''; }, (array) ($signup_data['tdc'][$col_name] ?? []))), 1, 'C', false, 0, '', '', true, 0, false, true, $maxh, 'M');
     }
 
     $pdf->MultiCell(55, $h, '', 1, 'C', false, 1, '', '', true, 0, false, true, $maxh, 'M');
     $i++;
 }
 
-$pdf->Output("{$title}.pdf", 'D');
+$pdf->Output(Tad_signup_actions::safe_filename($title) . '.pdf', 'D');
