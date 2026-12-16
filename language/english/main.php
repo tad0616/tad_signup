@@ -86,6 +86,7 @@ define('_MD_TAD_SIGNUP_EDITOR', 'Editor');
 
 define('_MD_TAD_SIGNUP_INDEX', 'Events');
 define('_MD_TAD_SIGNUP_IMPORT_FILE_INVALID', 'The import file is invalid. Please check its format and size.');
+define('_MD_TAD_SIGNUP_TAD_BASE_REQUIRED', 'Excel import and export require the tad_base module. Please install tad_base first and try again.');
 define('_MD_TAD_SIGNUP_IMPORT_PREVIEW_SUMMARY', 'Quota: %s, waitlist quota: %s, records to import: %s');
 define('_MD_TAD_SIGNUP_EXAMPLE', 'Example');
 define('_MD_TAD_SIGNUP_DESTROY_CONFIRM', 'Are you sure you want to delete this?');

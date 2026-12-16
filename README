@@ -20,6 +20,7 @@ Tad Signup 2.1 (尚未釋出)
 18.Excel匯入匯出改用tad_base的PhpSpreadsheet並補匯入檔案驗證
 19.修正english語法錯誤，補min_php、min_xoops、min_tadtools與min_tad_base宣告及樣板宣告
 20.修正未定義變數、後台重複footer與blocks的label拼字
+21.Excel匯入匯出未安裝tad_base時顯示安裝提示，不再發生錯誤
 
 Tad Signup 2.0 (2024-12-12 釋出)
 ====================================

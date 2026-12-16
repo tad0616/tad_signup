@@ -19,7 +19,11 @@ $type = Request::getString('type');
 $action = Tad_signup_actions::require_manage(Tad_signup_actions::get($id));
 
 // Excel 匯出改用 tad_base 的 phpoffice/phpspreadsheet，不再使用 tadtools 的 PHPExcel
-require_once XOOPS_ROOT_PATH . '/modules/tad_base/vendor/autoload.php';
+$autoload = XOOPS_ROOT_PATH . '/modules/tad_base/vendor/autoload.php';
+if (!file_exists($autoload)) {
+    redirect_header('index.php?id=' . (int) $action['id'], 3, _MD_TAD_SIGNUP_TAD_BASE_REQUIRED);
+}
+require_once $autoload;
 $spreadsheet = new Spreadsheet();
 //----------內容-----------//
 //設定預設工作表中一個儲存格的外觀

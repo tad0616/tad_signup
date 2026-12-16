@@ -812,7 +812,7 @@ class Tad_signup_data
         $tmp_name = self::validate_import_file('excel', ['xlsx'], ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip', 'application/octet-stream']);
         $autoload = XOOPS_ROOT_PATH . '/modules/tad_base/vendor/autoload.php';
         if (!file_exists($autoload)) {
-            redirect_header($_SERVER['PHP_SELF'], 3, _MD_TAD_SIGNUP_IMPORT_FILE_INVALID);
+            redirect_header($_SERVER['PHP_SELF'], 3, _MD_TAD_SIGNUP_TAD_BASE_REQUIRED);
         }
         require_once $autoload;
         try {

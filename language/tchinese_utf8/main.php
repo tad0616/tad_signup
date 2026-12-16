@@ -86,6 +86,7 @@ define('_MD_TAD_SIGNUP_EDITOR', '編輯器');
 
 define('_MD_TAD_SIGNUP_INDEX', '活動一覽');
 define('_MD_TAD_SIGNUP_IMPORT_FILE_INVALID', '匯入檔案無效，請確認檔案格式與大小');
+define('_MD_TAD_SIGNUP_TAD_BASE_REQUIRED', 'Excel 匯入匯出需要 tad_base 模組，請先安裝 tad_base 後再試');
 define('_MD_TAD_SIGNUP_IMPORT_PREVIEW_SUMMARY', '可報名人數為 %s 人，候補人數 %s 人，目前匯入人數共 %s 人');
 define('_MD_TAD_SIGNUP_EXAMPLE', '範例');
 define('_MD_TAD_SIGNUP_DESTROY_CONFIRM', '確定要刪除嗎？');
