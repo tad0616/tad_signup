@@ -12,8 +12,13 @@ if (! class_exists('XoopsModules\Tad_signup\Tad_signup_actions')) {
 // 活動報名焦點
 function action_signup($options)
 {
-    $block                 = Tad_signup_actions::get($options[0], true);
-    $block['signup_count'] = count(Tad_signup_data::get_all($options[0], null, true));
+    $action_id = isset($options[0]) ? (int) $options[0] : 0;
+    $block = Tad_signup_actions::get($action_id, true);
+    //查無或已停用的活動不在區塊顯示
+    if (empty($block) || empty($block['enable'])) {
+        return [];
+    }
+    $block['signup_count'] = Tad_signup_data::count_by_action($action_id);
     return $block;
 }
 
@@ -24,12 +29,15 @@ function action_signup_edit($options)
     $opt     = '';
     foreach ($actions as $action) {
         $selected = Utility::chk($options[0], $action['id'], '', "selected");
-        $opt .= "<option value='{$action['id']}' $selected>{$action['action_date']} {$action['title']}</option>";
+        $action_date = htmlspecialchars((string) $action['action_date'], ENT_QUOTES, 'UTF-8');
+        $action_title = htmlspecialchars((string) $action['title'], ENT_QUOTES, 'UTF-8');
+        //title 在 get_all 已跳脫，不重複跳脫
+        $opt .= "<option value='" . (int) $action['id'] . "' $selected>{$action_date} {$action_title}</option>";
     }
     $form = "
     <ol class='my-form'>
         <li class='my-row'>
-            <lable class='my-label'>" . _MB_TAD_SIGNUP_SELECT_ACTION . "</lable>
+            <label class='my-label'>" . _MB_TAD_SIGNUP_SELECT_ACTION . "</label>
             <div class='my-content'>
                 <select name='options[0]' class='my-input'>
                 $opt

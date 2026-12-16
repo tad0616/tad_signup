@@ -16,8 +16,11 @@ $id = Request::getInt('id');
 $action_id = Request::getInt('action_id');
 $accept = Request::getInt('accept');
 $files_sn = Request::getInt('files_sn');
-$pdf_setup_col = Request::getString('pdf_setup_col');
+$pdf_setup_col = Request::getString('pdf_setup_col', '', 'POST');
 $file = Request::getWord('file', 'pdf');
+if (!in_array($file, ['pdf', 'word', 'odt'], true)) {
+    $file = 'pdf';
+}
 
 /*-----------執行動作判斷區----------*/
 switch ($op) {
@@ -90,8 +93,7 @@ switch ($op) {
 
     //刪除報名資料
     case 'tad_signup_data_destroy':
-        $uid = $_SESSION['can_add'] ? null : $xoopsUser->uid();
-        $signup = Tad_signup_data::get($id, $uid);
+        $signup = Tad_signup_data::get($id);
         Tad_signup_data::destroy($id);
         Tad_signup_data::mail($id, 'destroy', $signup);
         redirect_header($_SERVER['PHP_SELF'] . "?id=$action_id", 3, _MD_TAD_SIGNUP_APPLY_DESTROY_SUCCESS);

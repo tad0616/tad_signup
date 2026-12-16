@@ -4,8 +4,8 @@ global $xoopsConfig;
 
 //---模組基本資訊---//
 $modversion['name'] = _MI_TAD_SIGNUP_NAME;
-// $modversion['version'] = 1.3;
-$modversion['version'] = $_SESSION['xoops_version'] >= 20511 ? '2.0.0-Stable' : '2.0';
+// 2.1 尚未釋出；版號字串長度與 2.0 相同，靠本註解確保檔案大小改變，供同步軟體偵測更新
+$modversion['version'] = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '2.1.0-Stable' : '2.1';
 $modversion['description'] = _MI_TAD_SIGNUP_DESCRIPTION;
 $modversion['author'] = 'Tad';
 $modversion['credits'] = '';
@@ -16,14 +16,19 @@ $modversion['image'] = 'images/logo.png';
 $modversion['dirname'] = basename(dirname(__FILE__));
 
 //---模組狀態資訊---//
+// 2.1 尚未釋出，release_date 暫保留 2.0 釋出日，正式釋出時再更新，不填未來日期
 $modversion['release_date'] = '2024-12-12';
 $modversion['module_website_url'] = 'https://github.com/tad0616/tad_signup';
 $modversion['module_website_name'] = 'Tad Signup GitHub';
 $modversion['module_status'] = 'release';
 $modversion['author_website_url'] = 'https://tad0616.net';
 $modversion['author_website_name'] = _MI_TAD_SIGNUP_AUTHOR_WEBSITE_NAME;
-$modversion['min_php'] = 5.4;
-$modversion['min_xoops'] = '2.5.10';
+$modversion['min_php'] = 8.3;
+$modversion['min_xoops'] = '2.5.11';
+//模組用到 Utility::query() 等 API，未逐版核定最低版本，保守以現行 4.12 為準
+$modversion['min_tadtools'] = '4.12';
+//Excel 匯入匯出改用 tad_base 的 phpoffice/phpspreadsheet
+$modversion['min_tad_base'] = '1.0';
 
 //---paypal資訊---//
 $modversion['paypal'][] = [
@@ -55,10 +60,24 @@ $modversion['onUpdate'] = "include/onUpdate.php";
 $modversion['onUninstall'] = "include/onUninstall.php";
 
 //---樣板設定---//
+//---樣板設定（templates/ 下 11 個 .tpl 全宣告，blocks 樣板另於區塊設定宣告）---//
 $modversion['templates'] = [
     ['file' => 'tad_signup_admin.tpl', 'description' => _MI_TAD_SIGNUP_TEMPLATES_ADMIN],
     ['file' => 'tad_signup_index.tpl', 'description' => _MI_TAD_SIGNUP_TEMPLATES_INDEX],
 ];
+foreach ([
+    'op_tad_signup_actions_create.tpl',
+    'op_tad_signup_actions_index.tpl',
+    'op_tad_signup_actions_show.tpl',
+    'op_tad_signup_data_create.tpl',
+    'op_tad_signup_data_my.tpl',
+    'op_tad_signup_data_pdf_setup.tpl',
+    'op_tad_signup_data_preview_csv.tpl',
+    'op_tad_signup_data_preview_excel.tpl',
+    'op_tad_signup_data_show.tpl',
+] as $tpl) {
+    $modversion['templates'][] = ['file' => $tpl, 'description' => $tpl];
+}
 
 //---搜尋---//
 $modversion['hasSearch'] = 1;
@@ -99,7 +118,7 @@ $modversion['config'] = [
         'name' => 'only_enable',
         'title' => '_MI_TAD_SIGNUP_ONLY_ENABLE',
         'description' => '_MI_TAD_SIGNUP_ONLY_ENABLE_DESC',
-        'formtype' => 'yeno',
+        'formtype' => 'yesno',
         'valuetype' => 'int',
         'default' => '0',
     ],

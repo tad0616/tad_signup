@@ -1,67 +1,69 @@
-<h2 class="my"><{$smarty.const._MD_TAD_SIGNUP_IMPORT}> <{$action.title}> <{$smarty.const._MD_TAD_SIGNUP_DATA_PREVIEW}></h2>
+<h2 class="my"><{$smarty.const._MD_TAD_SIGNUP_IMPORT}> <{$action.title|default:''|escape}> <{$smarty.const._MD_TAD_SIGNUP_DATA_PREVIEW}></h2>
+<{assign var="preview_total" value=$preview_total|default:0}>
+<{assign var="quota_number" value=$action.number|default:0}>
+<{assign var="quota_candidate" value=$action.candidate|default:0}>
 <div class="alert alert-info">
-    可報名人數為 <{$action.number}> 人，候補人數 <{$action.candidate}> 人，目前匯入人數共 <{if $preview_data|default:false}><{$preview_data|@count}><{else}>0<{/if}> 人
+    <{$smarty.const._MD_TAD_SIGNUP_IMPORT_PREVIEW_SUMMARY|string_format:$quota_number:$quota_candidate:$preview_total}>
 </div>
 <form action="index.php" method="post" id="myForm">
-    <table class="table table-bordered table-sm">
+    <div class="table-responsive">
+    <table class="table table-bordered table-sm tad-signup-table">
+        <caption class="visually-hidden"><{$smarty.const._MD_TAD_SIGNUP_DATA_PREVIEW}></caption>
         <thead>
             <tr>
-                <{foreach from=$head item=title}>
-                    <th><{$title|default:''}></th>
-                <{/foreach}>
+                <{if $head|default:false}><{foreach from=$head item=title}>
+                    <th scope="col"><{$title|default:''|escape}></th>
+                <{/foreach}><{/if}>
             </tr>
         </thead>
         <tbody>
-            <{foreach from=$preview_data key=i item=data name=preview_data}>
+            <{if $preview_data|default:false}><{foreach from=$preview_data key=i item=data name=preview_data}>
                 <{if $smarty.foreach.preview_data.iteration > 1}>
                     <tr>
                         <{foreach from=$data key=j item=val}>
-                            <{assign var="title" value=$head.$j}>
-                            <{assign var="input_type" value=$type.$j}>
-                            <{assign var="options_arr" value=$options.$j}>
+                            <{assign var="title" value=$head.$j|default:''}>
+                            <{assign var="input_type" value=$type.$j|default:''}>
+                            <{assign var="options_arr" value=$options.$j|default:''}>
                             <{if $title!=''}>
                                 <td>
                                     <{if $input_type=="checkbox"}>
-                                        <{assign var="val_arr" value='|'|explode:$val}>
+                                        <{assign var="val_arr" value=$preview_checked.$i.$j|default:[]}>
                                         <{foreach from=$options_arr item=option}>
-                                            <div class="form-check-inline checkbox-inline">
-                                                <label class="form-check-label">
-                                                    <input class="form-check-input" type="checkbox" name="tdc[<{$i|default:''}>][<{$title|default:''}>][]" value="<{$option|default:''}>" <{if $option|in_array:$val_arr}>checked<{/if}>>
-                                                    <{$option|default:''}>
-                                                </label>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" name="tdc[<{$i|default:''|escape}>][<{$title|default:''|escape}>][]" id="tdc_<{$i|default:''|escape}>_<{$j|default:''|escape}>_<{$option|default:''|escape}>" value="<{$option|default:''|escape}>" <{foreach from=$val_arr item=sel}><{if $sel==$option}>checked<{/if}><{/foreach}>>
+                                                <label class="form-check-label" for="tdc_<{$i|default:''|escape}>_<{$j|default:''|escape}>_<{$option|default:''|escape}>"><{$option|default:''|escape}></label>
                                             </div>
                                         <{/foreach}>
                                     <{elseif $input_type=="radio"}>
                                         <{foreach from=$options_arr item=option}>
-                                            <div class="form-check-inline radio-inline">
-                                                <label class="form-check-label">
-                                                    <input class="form-check-input" type="radio" name="tdc[<{$i|default:''}>][<{$title|default:''}>]" value="<{$option|default:''}>" <{if $option==$val}>checked<{/if}>>
-                                                    <{$option|default:''}>
-                                                </label>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="radio" name="tdc[<{$i|default:''|escape}>][<{$title|default:''|escape}>]" id="tdc_<{$i|default:''|escape}>_<{$j|default:''|escape}>_<{$option|default:''|escape}>" value="<{$option|default:''|escape}>" <{if $option==$val}>checked<{/if}>>
+                                                <label class="form-check-label" for="tdc_<{$i|default:''|escape}>_<{$j|default:''|escape}>_<{$option|default:''|escape}>"><{$option|default:''|escape}></label>
                                             </div>
                                         <{/foreach}>
                                     <{elseif $input_type=="select"}>
-                                        <select name="tdc[<{$i|default:''}>][<{$title|default:''}>]" class="form-control validate[required]">
+                                        <select name="tdc[<{$i|default:''|escape}>][<{$title|default:''|escape}>]" class="form-select validate[required]" aria-label="<{$title|default:''|escape}>">
                                             <{foreach from=$options_arr item=option}>
-                                                <option value="<{$option|default:''}>" <{if $option==$val}>selected<{/if}>><{$option|default:''}></option>
+                                                <option value="<{$option|default:''|escape}>" <{if $option==$val}>selected<{/if}>><{$option|default:''|escape}></option>
                                             <{/foreach}>
                                         </select>
                                     <{elseif $input_type=="const" || $input_type=="hidden"}>
-                                        <input type="hidden" name="tdc[<{$i|default:''}>][<{$title|default:''}>]" value="<{$val|default:''}>"><{$val|default:''}>
+                                        <input type="hidden" name="tdc[<{$i|default:''|escape}>][<{$title|default:''|escape}>]" value="<{$val|default:''|escape}>"><{$val|default:''|escape}>
                                     <{else}>
-                                        <input type="text" name="tdc[<{$i|default:''}>][<{$title|default:''}>]" value="<{$val|default:''}>" class="form-control form-control-sm">
+                                        <input type="text" name="tdc[<{$i|default:''|escape}>][<{$title|default:''|escape}>]" value="<{$val|default:''|escape}>" class="form-control form-control-sm" aria-label="<{$title|default:''|escape}>">
                                     <{/if}>
                                 </td>
                             <{/if}>
                         <{/foreach}>
                     </tr>
                 <{/if}>
-            <{/foreach}>
+            <{/foreach}><{/if}>
         </tbody>
     </table>
+    </div>
 
     <{$token_form|default:''}>
-    <input type="hidden" name="id" value="<{$action.id}>">
+    <input type="hidden" name="id" value="<{$action.id|default:''|escape}>">
     <input type="hidden" name="op" value="tad_signup_data_import_csv">
     <div class="bar">
         <button type="submit" class="btn btn-primary">

@@ -1,266 +1,310 @@
 @charset "UTF-8";
+/* tad_signup 後台樣式：modern-clean＋暖陶棕紅 AAA preset（與 module.css 一致）。
+   本檔僅由本模組 admin/header.php 載入；a.btn 規則不加命名空間，
+   以涵蓋未包 .mod-tad_signup 的後台頁（power／about），並以 !important
+   防 tadtools 後台 a.btn 白字規則造成白底白字。 */
 
-#Slideshow_Title {
-  font-size: 20px;
-  color: #393e41;
-  height: 50px;
-  border-bottom: 1px solid #393e41;
-  margin-bottom: 5px;
-  line-height: 50px;
-  background-position: left top;
-  background-repeat: no-repeat;
-  /*text-shadow: 0 1px 0 #eee,
-    0 2px 0 #e9e9e9,
-    0 3px 0 #ddd,
-    0 4px 0 #d9d9d9,
-    0 5px 0 #ccc,
-    0 6px 1px rgba(0,0,0,.1),
-    0 0 5px rgba(0,0,0,.1),
-    0 1px 3px rgba(0,0,0,.3),
-    0 3px 5px rgba(0,0,0,.2),
-    0 5px 10px rgba(0,0,0,.35),
-    0 10px 10px rgba(0,0,0,.2);*/
+.mod-tad_signup {
+  --mod-primary: #7c2d12;
+  --mod-primary-hover: #5c200c;
+  --mod-panel-bg: #faf7f5;
+  --mod-muted: #574c47;
 }
 
-.Slideshow_MediumTitle {
-  font-size: 14px;
-  color: #393e41;
-  /*text-shadow: 0 1px 0 #eee,
-    0 2px 0 #e9e9e9,
-    0 3px 0 #ddd,
-    0 4px 0 #d9d9d9,
-    0 5px 0 #ccc,
-    0 6px 1px rgba(0,0,0,.1),
-    0 0 5px rgba(0,0,0,.1),
-    0 1px 3px rgba(0,0,0,.3),
-    0 3px 5px rgba(0,0,0,.2),
-    0 5px 10px rgba(0,0,0,.35),
-    0 10px 10px rgba(0,0,0,.2);*/
-}
-
-/* Index page */
-#Slideshow_Index {
-  float: left;
-  padding: 0 0 0 60px;
-  background-image: url(../images/admin/index.png);
-  background-position: left top;
-  background-repeat: no-repeat;
-}
-
-/* Help page */
-#Slideshow_Help {
-  float: left;
-  padding: 0 0 0 60px;
-  background-image: url(../images/admin/help.png);
-  background-position: left top;
-  background-repeat: no-repeat;
-}
-
-/* About page */
-#Slideshow_About {
-  float: left;
-  padding: 0 0 0 60px;
-  background-image: url(../images/admin/about.png);
-  background-position: left top;
-  background-repeat: no-repeat;
-}
-
-#about fieldset {
-  margin: 10px;
-  padding: 5px;
-}
-
-#about legend {
-  margin: 0 5px;
-  padding: 0 5px 8px 5px;
-}
-
-#about label,
-#about text {
-  display: block;
-  float: left;
-  margin-bottom: 12px;
-}
-
-#about label {
-  text-align: right;
-  width: 200px;
-  padding-right: 20px;
-}
-
-#about br {
-  clear: both;
-}
-
-#about .txtchangelog {
-  height: 350px;
-  overflow: auto;
-}
-
-fieldset p {
-  margin-bottom: 0.5em;
-}
-
-#myid {}
-
-/* Buttons style */
-.xo-buttons a,
-.xo-buttons button {
-  display: block-inline;
-  margin: 0 5px 0 0;
-  background: #e4e4e5 url("../images/admin/bg_button.gif") repeat-x;
-  border: 1px solid #d6d6d6;
-  border-top: 1px solid #dedede;
-  border-left: 1px solid #dedede;
-  font-family: "Lucida Grande", Tahoma, Arial, Verdana, sans-serif;
-  font-size: 100%;
-  line-height: 110%;
+.mod-tad_signup a {
+  color: var(--mod-primary);
   text-decoration: none;
-  font-weight: bold;
-  color: #454545;
-  cursor: pointer;
-  padding: 3px 8px 4px 5px;
-  /* Links */
 }
 
-.xo-buttons a:hover,
-.xo-buttons button:hover {
-  border: 1px solid #ccc;
-  border-top: 1px solid #d6d6d6;
-  border-left: 1px solid #d6d6d6;
+.mod-tad_signup a:hover,
+.mod-tad_signup a:focus {
+  color: var(--mod-primary-hover);
+  text-decoration: underline;
 }
 
-.xo-buttons button {
-  width: auto;
-  overflow: visible;
-  padding: 3px 8px 4px 5px;
-  /* IE6 */
+.mod-tad_signup a:focus-visible,
+.mod-tad_signup button:focus-visible,
+.mod-tad_signup input:focus-visible,
+.mod-tad_signup select:focus-visible,
+.mod-tad_signup textarea:focus-visible {
+  outline: 3px solid #0a3d91;
+  outline-offset: 2px;
 }
 
-.xo-buttons button[type] {
-  padding: 3px 5px 4px 5px;
-  /* Firefox */
-  line-height: 15px;
-  /* Safari */
+.mod-tad_signup .btn,
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.375rem 0.75rem;
+  line-height: 1.25;
 }
 
-*:first-child+html button[type] {
-  padding: 3px 8px 4px 5px;
-  /* IE7 */
+.mod-tad_signup .btn-sm,
+a.btn.btn-sm {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.25rem 0.625rem;
 }
 
-.xo-buttons button img,
-.xo-buttons a img {
-  margin: 0 3px -3px 0 !important;
-  padding: 0;
+/* 後台按鈕變體：a.btn 全面 !important（含 outline／link 與 hover／focus／active） */
+a.btn-primary {
+  background-color: #7c2d12 !important;
+  color: #ffffff !important;
+  border: 1px solid #7c2d12 !important;
+}
+a.btn-primary:hover,
+a.btn-primary:focus,
+a.btn-primary:active,
+a.btn-primary.active {
+  background-color: #5c200c !important;
+  color: #ffffff !important;
+  border-color: #5c200c !important;
+}
+
+a.btn-outline-primary {
+  background-color: #ffffff !important;
+  color: #7c2d12 !important;
+  border: 1px solid #7c2d12 !important;
+}
+a.btn-outline-primary:hover,
+a.btn-outline-primary:focus,
+a.btn-outline-primary:active,
+a.btn-outline-primary.active {
+  background-color: #5c200c !important;
+  color: #ffffff !important;
+  border-color: #5c200c !important;
+}
+
+a.btn-secondary {
+  background-color: #3f3f46 !important;
+  color: #ffffff !important;
+  border: 1px solid #3f3f46 !important;
+}
+a.btn-secondary:hover,
+a.btn-secondary:focus,
+a.btn-secondary:active,
+a.btn-secondary.active {
+  background-color: #27272a !important;
+  color: #ffffff !important;
+  border-color: #27272a !important;
+}
+
+a.btn-outline-secondary {
+  background-color: #ffffff !important;
+  color: #3f3f46 !important;
+  border: 1px solid #3f3f46 !important;
+}
+a.btn-outline-secondary:hover,
+a.btn-outline-secondary:focus,
+a.btn-outline-secondary:active,
+a.btn-outline-secondary.active {
+  background-color: #27272a !important;
+  color: #ffffff !important;
+  border-color: #27272a !important;
+}
+
+a.btn-success {
+  background-color: #0f5132 !important;
+  color: #ffffff !important;
+  border: 1px solid #0f5132 !important;
+}
+a.btn-success:hover,
+a.btn-success:focus,
+a.btn-success:active,
+a.btn-success.active {
+  background-color: #0a3d25 !important;
+  color: #ffffff !important;
+  border-color: #0a3d25 !important;
+}
+
+a.btn-outline-success {
+  background-color: #ffffff !important;
+  color: #0f5132 !important;
+  border: 1px solid #0f5132 !important;
+}
+a.btn-outline-success:hover,
+a.btn-outline-success:focus,
+a.btn-outline-success:active,
+a.btn-outline-success.active {
+  background-color: #0a3d25 !important;
+  color: #ffffff !important;
+  border-color: #0a3d25 !important;
+}
+
+a.btn-danger {
+  background-color: #8b0000 !important;
+  color: #ffffff !important;
+  border: 1px solid #8b0000 !important;
+}
+a.btn-danger:hover,
+a.btn-danger:focus,
+a.btn-danger:active,
+a.btn-danger.active {
+  background-color: #660000 !important;
+  color: #ffffff !important;
+  border-color: #660000 !important;
+}
+
+a.btn-outline-danger {
+  background-color: #ffffff !important;
+  color: #8b0000 !important;
+  border: 1px solid #8b0000 !important;
+}
+a.btn-outline-danger:hover,
+a.btn-outline-danger:focus,
+a.btn-outline-danger:active,
+a.btn-outline-danger.active {
+  background-color: #660000 !important;
+  color: #ffffff !important;
+  border-color: #660000 !important;
+}
+
+a.btn-warning {
+  background-color: #ffc107 !important;
+  color: #000000 !important;
+  border: 1px solid #8a6d00 !important;
+}
+a.btn-warning:hover,
+a.btn-warning:focus,
+a.btn-warning:active,
+a.btn-warning.active {
+  background-color: #e0a800 !important;
+  color: #000000 !important;
+  border-color: #e0a800 !important;
+}
+
+a.btn-outline-warning {
+  background-color: #ffffff !important;
+  color: #664d03 !important;
+  border: 1px solid #8a6d00 !important;
+}
+a.btn-outline-warning:hover,
+a.btn-outline-warning:focus,
+a.btn-outline-warning:active,
+a.btn-outline-warning.active {
+  background-color: #e0a800 !important;
+  color: #000000 !important;
+  border-color: #e0a800 !important;
+}
+
+a.btn-info {
+  background-color: #0f5257 !important;
+  color: #ffffff !important;
+  border: 1px solid #0f5257 !important;
+}
+a.btn-info:hover,
+a.btn-info:focus,
+a.btn-info:active,
+a.btn-info.active {
+  background-color: #0a3b3f !important;
+  color: #ffffff !important;
+  border-color: #0a3b3f !important;
+}
+
+a.btn-outline-info {
+  background-color: #ffffff !important;
+  color: #0f5257 !important;
+  border: 1px solid #0f5257 !important;
+}
+a.btn-outline-info:hover,
+a.btn-outline-info:focus,
+a.btn-outline-info:active,
+a.btn-outline-info.active {
+  background-color: #0a3b3f !important;
+  color: #ffffff !important;
+  border-color: #0a3b3f !important;
+}
+
+a.btn-light {
+  background-color: #f8f9fa !important;
+  color: #212529 !important;
+  border: 1px solid #6c757d !important;
+}
+a.btn-light:hover,
+a.btn-light:focus,
+a.btn-light:active,
+a.btn-light.active {
+  background-color: #e2e6ea !important;
+  color: #212529 !important;
+  border-color: #e2e6ea !important;
+}
+
+a.btn-outline-light {
+  background-color: #ffffff !important;
+  color: #664d03 !important;
+  border: 1px solid #6c757d !important;
+}
+a.btn-outline-light:hover,
+a.btn-outline-light:focus,
+a.btn-outline-light:active,
+a.btn-outline-light.active {
+  background-color: #e2e6ea !important;
+  color: #212529 !important;
+  border-color: #e2e6ea !important;
+}
+
+a.btn-dark {
+  background-color: #212529 !important;
+  color: #ffffff !important;
+  border: 1px solid #212529 !important;
+}
+a.btn-dark:hover,
+a.btn-dark:focus,
+a.btn-dark:active,
+a.btn-dark.active {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-color: #000000 !important;
+}
+
+a.btn-outline-dark {
+  background-color: #ffffff !important;
+  color: #212529 !important;
+  border: 1px solid #212529 !important;
+}
+a.btn-outline-dark:hover,
+a.btn-outline-dark:focus,
+a.btn-outline-dark:active,
+a.btn-outline-dark.active {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-color: #000000 !important;
+}
+
+a.btn-link {
+  background-color: transparent !important;
+  color: #7c2d12 !important;
+  border: 1px solid transparent !important;
+  text-decoration: none;
+}
+a.btn-link:hover,
+a.btn-link:focus,
+a.btn-link:active {
+  background-color: #faf7f5 !important;
+  color: #5c200c !important;
+  border-color: transparent !important;
+  text-decoration: underline;
+}
+
+.mod-tad_signup .table-responsive {
+  overflow-x: auto;
+}
+.mod-tad_signup .tad-signup-table {
+  min-width: 640px;
+}
+.mod-tad_signup .bootstrap-table .fixed-table-container {
   border: none;
-  width: 16px;
-  height: 16px;
+}
+.mod-tad_signup .bootstrap-table .table > :not(caption) > * > * {
+  border-left: none;
+  border-right: none;
 }
 
-.ui-corner-all {
-  -moz-border-radius: 5px;
-  -webkit-border-radius: 5px;
-}
-
-/* Buttons style */
-
-/* align */
-.floatright {
-  float: right;
-  margin: 0;
-  padding: 2px;
-  border: 0;
-}
-
-.floatleft {
-  float: left;
-  margin: 0;
-  padding: 2px;
-  border: 0;
-}
-
-.aligncenter {
-  text-align: center;
-  margin: 0;
-  padding: 2px;
-  border: 0;
-}
-
-/* align */
-
-/* label */
-.label {
-  font-size: 16px;
-  color: #2f5376;
-  font-weight: bold;
-}
-
-/* label */
-
-/* menu */
-div.rmmenuicon {
-  margin: 3px;
-  font-family: Tahoma, Arial, Helvetica;
-  text-align: center;
-}
-
-div.rmmenuicon a {
-  display: block;
-  float: left;
-  height: 75px !important;
-  height: 75px;
-  width: 75px !important;
-  width: 75px;
-  vertical-align: middle;
-  text-decoration: none;
-  border: 1px solid #cccccc;
-  padding: 2px 5px 1px 5px;
-  margin: 3px;
-  color: #666666;
-
-  background-color: #f0f0f0;
-  -moz-border-radius: 6px;
-  -webkit-border-radius: 6px;
-  -khtml-border-radius: 6px;
-  border-radius: 6px;
-}
-
-div.rmmenuicon img {
-  margin-top: 8px;
-  margin-bottom: 8px;
-}
-
-div.rmmenuicon a span {
-  font-size: 11px;
-  font-weight: bold;
-  display: block;
-}
-
-div.rmmenuicon a:hover {
-  background-color: #fff6c1;
-  border: 1px solid #ff9900;
-  color: #1e90ff;
-}
-
-div.rmmenuicon a:hover span {
-  text-decoration: none;
-}
-
-div.CPbigTitle {
-  font-size: 12px;
-  color: #606060;
-  background: no-repeat left top;
-  font-weight: bold;
-  height: 30px;
-  vertical-align: middle;
-  padding: 5px 0 0 40px;
-  border-bottom: 1px solid #393e41;
-}
-
-/* menu */
-
-.txtchangelog {
-  height: 350px;
-  overflow: auto;
+.mod-tad_signup .form-control,
+.mod-tad_signup .form-select {
+  min-height: 44px;
 }

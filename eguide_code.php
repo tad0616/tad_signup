@@ -1,11 +1,12 @@
 <?php
-use Xmf\Request;
 use XoopsModules\Tadtools\Utility;
+use XoopsModules\Tad_signup\Tad_signup_actions;
 require_once __DIR__ . '/header.php';
 
-/*-----------變數過濾----------*/
-$op = Request::getString('op');
-$setup = Request::getText('setup');
+//欄位設定說明僅供可開設活動者或模組管理員使用
+if (empty($_SESSION['can_add']) && !Tad_signup_actions::is_admin()) {
+    redirect_header('index.php', 3, _TAD_PERMISSION_DENIED);
+}
 
 $form = <<<EOF
 

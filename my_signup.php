@@ -10,18 +10,15 @@ require_once XOOPS_ROOT_PATH . '/header.php';
 
 /*-----------變數過濾----------*/
 $op = Request::getString('op');
-$uid = Request::getInt('uid');
+//我的報名一律以目前登入者為準，不接受外部傳入 uid
 
 /*-----------執行動作判斷區----------*/
 switch ($op) {
-
     default:
-        Tad_signup_data::my($uid);
+        Tad_signup_data::my();
         $op = 'tad_signup_data_my';
         break;
 }
-
-/*-----------function區--------------*/
 
 /*-----------秀出結果區--------------*/
 unset($_SESSION['api_mode']);

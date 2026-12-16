@@ -5,8 +5,10 @@ use XoopsModules\Tad_signup\Tad_signup_actions;
 /*-----------引入檔案區--------------*/
 $GLOBALS['xoopsOption']['template_main'] = 'tad_signup_admin.tpl';
 require_once __DIR__ . '/header.php';
+//後台管理者視為可開設活動；session 綁定目前登入者，前台會依登入者重算
 $_SESSION['tad_signup_adm'] = true;
 $_SESSION['can_add'] = true;
+$_SESSION['tad_signup_perm_uid'] = (isset($xoopsUser) && is_object($xoopsUser)) ? (int) $xoopsUser->uid() : 0;
 
 /*-----------變數過濾----------*/
 $op = Request::getString('op');
