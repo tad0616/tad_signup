@@ -1,6 +1,13 @@
-<h2 class="my"><{$smarty.const._MD_TAD_SIGNUP_ACTION_SETTING}></h2>
+<div class="ts-page-head">
+    <div>
+        <h2 class="my ts-page-title"><{$smarty.const._MD_TAD_SIGNUP_ACTION_SETTING}></h2>
+        <p class="ts-page-desc"><{$smarty.const._MD_TAD_SIGNUP_ACTION_FORM_DESC}></p>
+    </div>
+</div>
 
 <form action="index.php" method="post" id="myForm" enctype="multipart/form-data">
+    <section class="ts-form-section" aria-label="<{$smarty.const._MD_TAD_SIGNUP_SECTION_BASIC}>">
+        <h3 class="ts-form-section-title"><{$smarty.const._MD_TAD_SIGNUP_SECTION_BASIC}></h3>
 
     <div class="row mb-3">
         <label class="col-sm-2 col-form-label text-md-end" for="title">
@@ -20,6 +27,11 @@
             <{$editor|default:''}>
         </div>
     </div>
+
+    </section>
+
+    <section class="ts-form-section" aria-label="<{$smarty.const._MD_TAD_SIGNUP_SECTION_TIME_QUOTA}>">
+        <h3 class="ts-form-section-title"><{$smarty.const._MD_TAD_SIGNUP_SECTION_TIME_QUOTA}></h3>
 
     <div class="row mb-3">
         <label class="col-sm-2 col-form-label text-md-end" for="end_date">
@@ -56,6 +68,11 @@
             <input type="number" name="candidate" id="candidate" class="form-control validate[required]" value="<{$candidate|default:''|escape}>" placeholder="<{$smarty.const._MD_TAD_SIGNUP_KEYIN}><{$smarty.const._MD_TAD_SIGNUP_CANDIDATES_QUOTA}>">
         </div>
     </div>
+
+    </section>
+
+    <section class="ts-form-section" aria-label="<{$smarty.const._MD_TAD_SIGNUP_SECTION_FIELDS}>">
+        <h3 class="ts-form-section-title"><{$smarty.const._MD_TAD_SIGNUP_SECTION_FIELDS}></h3>
 
     <div class="row mb-3">
         <div class="col-sm-2 col-form-label text-md-end">
@@ -98,12 +115,14 @@
         </div>
     </div>
 
+    </section>
+
     <{$token_form|default:''}>
     <input type="hidden" name="uid" value="<{$uid|default:''|escape}>">
     <input type="hidden" name="id" value="<{$id|default:''|escape}>">
     <input type="hidden" name="op" value="<{$next_op|default:''|escape}>">
-    <div class="bar">
-        <button type="submit" class="btn btn-primary">
+    <div class="ts-toolbar">
+        <button type="submit" class="btn btn-primary btn-lg">
             <i class="fa fa-save" aria-hidden="true"></i> <{$smarty.const._TAD_SAVE}>
         </button>
     </div>

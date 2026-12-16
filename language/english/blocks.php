@@ -23,3 +23,5 @@ define('_MB_TAD_SIGNUP_ACTION_DATE', 'Event date');
 define('_MB_TAD_SIGNUP_END_DATE', 'Registration deadline');
 define('_MB_TAD_SIGNUP_STATUS', 'Registration status');
 define('_MB_TAD_SIGNUP_APPLY_NOW', 'Register now');
+define('_MB_TAD_SIGNUP_NO_ACTIONS', 'No events available for registration');
+define('_MB_TAD_SIGNUP_LOGIN_REQUIRED', 'Please log in to register');

@@ -258,6 +258,7 @@ class Tad_signup_actions
             }));
         }
         $xoopsTpl->assign('signup', $signup);
+        $xoopsTpl->assign('signup_list_count', is_array($signup) ? count($signup) : 0);
         $xoopsTpl->assign('statistics', $can_manage ? Tad_signup_data::statistics($data['setup'], $signup) : []);
 
         BootstrapTable::render();

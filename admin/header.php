@@ -29,8 +29,12 @@ xoops_cp_header();
 $xoTheme->addStylesheet('modules/tadtools/css/iconize.css');
 $bootstrap = isset($_SESSION['bootstrap']) ? (string) $_SESSION['bootstrap'] : '';
 $xoTheme->addStylesheet(XOOPS_URL . "/modules/tadtools/css/xoops_adm{$bootstrap}.css");
-$xoTheme->addStylesheet('modules/' . $xoopsModule->getVar('dirname') . '/css/module.css');
-$xoTheme->addStylesheet('modules/' . $xoopsModule->getVar('dirname') . '/css/admin.css');
+//模組 CSS 帶 filemtime 版本參數破快取，避免改版後瀏覽器仍吃舊樣式
+foreach (['module.css', 'admin.css'] as $css_file) {
+    $css_path = XOOPS_ROOT_PATH . '/modules/' . $xoopsModule->getVar('dirname') . '/css/' . $css_file;
+    $css_version = is_file($css_path) ? (int) filemtime($css_path) : 0;
+    $xoTheme->addStylesheet('modules/' . $xoopsModule->getVar('dirname') . '/css/' . $css_file . ($css_version > 0 ? '?v=' . $css_version : ''));
+}
 //後台由核心驗證模組管理權限；session 綁定目前登入者，前台 interface.php 會依登入者重算
 $_SESSION['tad_signup_adm'] = true;
 $_SESSION['tad_signup_perm_uid'] = (isset($xoopsUser) && is_object($xoopsUser)) ? (int) $xoopsUser->uid() : 0;

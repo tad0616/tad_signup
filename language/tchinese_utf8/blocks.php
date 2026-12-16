@@ -23,3 +23,5 @@ define('_MB_TAD_SIGNUP_ACTION_DATE', '活動日期');
 define('_MB_TAD_SIGNUP_END_DATE', '報名截止');
 define('_MB_TAD_SIGNUP_STATUS', '報名狀況');
 define('_MB_TAD_SIGNUP_APPLY_NOW', '立即報名');
+define('_MB_TAD_SIGNUP_NO_ACTIONS', '目前沒有可報名的活動');
+define('_MB_TAD_SIGNUP_LOGIN_REQUIRED', '請先登入後再進行報名');

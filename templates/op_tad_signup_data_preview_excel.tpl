@@ -1,15 +1,23 @@
-<h2 class="my"><{$smarty.const._MD_TAD_SIGNUP_IMPORT}> <{$action.title|default:''|escape}> <{$smarty.const._MD_TAD_SIGNUP_DATA_PREVIEW}></h2>
 <{assign var="preview_total" value=$preview_total|default:0}>
 <{assign var="quota_number" value=$action.number|default:0}>
 <{assign var="quota_candidate" value=$action.candidate|default:0}>
-<div class="alert alert-info">
+<div class="ts-page-head">
+    <div>
+        <h2 class="my ts-page-title"><{$smarty.const._MD_TAD_SIGNUP_IMPORT}> Excel <{$smarty.const._MD_TAD_SIGNUP_DATA_PREVIEW}></h2>
+        <p class="ts-page-desc"><{$action.title|default:''|escape}></p>
+    </div>
+    <div class="ts-page-head-actions">
+        <span class="badge bg-dark" aria-label="<{$smarty.const._MD_TAD_SIGNUP_DATA_PREVIEW}> <{$preview_total|default:0|escape}>"><{$preview_total|default:0|escape}></span>
+    </div>
+</div>
+<div class="ts-info-panel" role="status">
     <{$smarty.const._MD_TAD_SIGNUP_IMPORT_PREVIEW_SUMMARY|string_format:$quota_number:$quota_candidate:$preview_total}>
 </div>
 <form action="index.php" method="post" id="myForm">
     <div class="table-responsive">
-    <table class="table table-bordered table-sm tad-signup-table">
+    <table class="table table-hover align-middle tad-signup-table ts-preview-table">
         <caption class="visually-hidden"><{$smarty.const._MD_TAD_SIGNUP_DATA_PREVIEW}></caption>
-        <thead>
+        <thead class="table-light">
             <tr>
                 <{if $head|default:false}><{foreach from=$head item=title}>
                     <th scope="col"><{$title|default:''|escape}></th>
@@ -65,7 +73,7 @@
     <{$token_form|default:''}>
     <input type="hidden" name="id" value="<{$action.id|default:''|escape}>">
     <input type="hidden" name="op" value="tad_signup_data_import_excel">
-    <div class="bar">
+    <div class="bar ts-action-bar">
         <button type="submit" class="btn btn-primary">
             <i class="fa fa-save" aria-hidden="true"></i> <{$smarty.const._MD_TAD_SIGNUP_IMPORT}> Excel
         </button>

@@ -99,3 +99,26 @@ define('_MD_TAD_SIGNUP_IMPORT_TOO_MANY', '匯入筆數超過可報名與候補�
 define('_MD_TAD_SIGNUP_ACTION_NOT_FOUND', '查無此活動');
 define('_MD_TAD_SIGNUP_METHOD_NOT_ALLOWED', '請以正確方式送出資料');
 define('_MD_TAD_SIGNUP_EXPORT_FAILED', '匯出失敗，請確認檔案與目錄權限');
+
+// 前台美化（頁首說明／狀態徽章／空狀態／表單分區）
+define('_MD_TAD_SIGNUP_LIST_DESC', '瀏覽目前開放的活動，點選活動名稱查看說明，或直接點「立即報名」填寫報名表。');
+define('_MD_TAD_SIGNUP_LIST_EMPTY_TITLE', '目前沒有活動');
+define('_MD_TAD_SIGNUP_LIST_EMPTY_DESC', '目前尚無可瀏覽的活動，請稍後再回來看看，或聯絡活動承辦人確認。');
+define('_MD_TAD_SIGNUP_STATUS_WAITLIST', '名額已滿，可候補');
+define('_MD_TAD_SIGNUP_STATUS_FULL', '已額滿');
+define('_MD_TAD_SIGNUP_STATUS_CLOSED', '已截止');
+define('_MD_TAD_SIGNUP_STATUS_DISABLED', '未啟用');
+define('_MD_TAD_SIGNUP_MANAGE_TOOLS', '管理工具');
+define('_MD_TAD_SIGNUP_EXPORT_IMPORT_TITLE', '匯出與匯入');
+define('_MD_TAD_SIGNUP_EXPORT_IMPORT_DESC', '匯出已報名名單，或下載匯入格式檔填寫後批次匯入報名資料；匯入前會先顯示預覽確認。');
+define('_MD_TAD_SIGNUP_SIGNUP_LIST_EMPTY', '目前尚無報名資料。');
+define('_MD_TAD_SIGNUP_MY_DESC', '這裡列出您歷次的報名紀錄與錄取狀況，點選活動名稱可查看活動內容。');
+define('_MD_TAD_SIGNUP_MY_EMPTY_TITLE', '尚無報名紀錄');
+define('_MD_TAD_SIGNUP_MY_EMPTY_DESC', '您目前還沒有報名任何活動，回到活動列表挑選想參加的活動吧。');
+define('_MD_TAD_SIGNUP_FORM_DESC', '請確認活動資訊後填寫下列欄位，送出前請再檢查一次聯絡方式是否正確。');
+define('_MD_TAD_SIGNUP_SECTION_FILL', '填寫報名資料');
+define('_MD_TAD_SIGNUP_ACTION_FORM_DESC', '設定活動基本資料、報名時間與名額，並設計報名表欄位；儲存後即可開放報名。');
+define('_MD_TAD_SIGNUP_SECTION_BASIC', '基本資料');
+define('_MD_TAD_SIGNUP_SECTION_TIME_QUOTA', '時間與名額');
+define('_MD_TAD_SIGNUP_SECTION_FIELDS', '報名欄位與發布');
+define('_MD_TAD_SIGNUP_ITEMS', '筆');

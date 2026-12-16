@@ -99,3 +99,26 @@ define('_MD_TAD_SIGNUP_IMPORT_TOO_MANY', 'The number of imported records exceeds
 define('_MD_TAD_SIGNUP_ACTION_NOT_FOUND', 'Activity not found.');
 define('_MD_TAD_SIGNUP_METHOD_NOT_ALLOWED', 'Invalid request method.');
 define('_MD_TAD_SIGNUP_EXPORT_FAILED', 'Export failed. Please check the file and directory permissions.');
+
+// Front-end beautification (page-head descriptions / status badges / empty states / form sections)
+define('_MD_TAD_SIGNUP_LIST_DESC', 'Browse the available events. Select an event name to view its details, or choose "Sign up now" to fill in the registration form.');
+define('_MD_TAD_SIGNUP_LIST_EMPTY_TITLE', 'No events yet');
+define('_MD_TAD_SIGNUP_LIST_EMPTY_DESC', 'There are no events to browse at the moment. Please check back later or contact the event organizer.');
+define('_MD_TAD_SIGNUP_STATUS_WAITLIST', 'Full, waitlist open');
+define('_MD_TAD_SIGNUP_STATUS_FULL', 'Full');
+define('_MD_TAD_SIGNUP_STATUS_CLOSED', 'Closed');
+define('_MD_TAD_SIGNUP_STATUS_DISABLED', 'Disabled');
+define('_MD_TAD_SIGNUP_MANAGE_TOOLS', 'Management tools');
+define('_MD_TAD_SIGNUP_EXPORT_IMPORT_TITLE', 'Export and import');
+define('_MD_TAD_SIGNUP_EXPORT_IMPORT_DESC', 'Export the registration list, or download the import format file, fill it in, and import registrations in bulk. A preview is shown before importing.');
+define('_MD_TAD_SIGNUP_SIGNUP_LIST_EMPTY', 'No registrations yet.');
+define('_MD_TAD_SIGNUP_MY_DESC', 'Your past registrations and their acceptance status are listed here. Select an event name to view its details.');
+define('_MD_TAD_SIGNUP_MY_EMPTY_TITLE', 'No registrations yet');
+define('_MD_TAD_SIGNUP_MY_EMPTY_DESC', 'You have not signed up for any event yet. Head back to the event list to find one you would like to join.');
+define('_MD_TAD_SIGNUP_FORM_DESC', 'Please review the event information, fill in the fields below, and double-check your contact details before submitting.');
+define('_MD_TAD_SIGNUP_SECTION_FILL', 'Fill in your registration');
+define('_MD_TAD_SIGNUP_ACTION_FORM_DESC', 'Set the event details, registration period and quota, and design the registration form fields. Save to open registration.');
+define('_MD_TAD_SIGNUP_SECTION_BASIC', 'Basic information');
+define('_MD_TAD_SIGNUP_SECTION_TIME_QUOTA', 'Schedule and quota');
+define('_MD_TAD_SIGNUP_SECTION_FIELDS', 'Form fields and publishing');
+define('_MD_TAD_SIGNUP_ITEMS', 'items');

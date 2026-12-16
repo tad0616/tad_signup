@@ -52,6 +52,11 @@ switch ($op) {
     default:
         if (empty($id)) {
             Tad_signup_actions::index(false);
+            //活動管理列表為卡片式（與前台共用樣板），不使用 Bootstrap-Table；筆數由 PHP assign 供標題列徽章
+            $all_data = method_exists($xoopsTpl, 'getTemplateVars')
+                ? $xoopsTpl->getTemplateVars('all_data')
+                : $xoopsTpl->get_template_vars('all_data');
+            $xoopsTpl->assign('item_count', is_array($all_data) ? count($all_data) : 0);
             $op = 'tad_signup_actions_index';
         } else {
             Tad_signup_actions::show($id);

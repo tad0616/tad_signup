@@ -9,10 +9,18 @@ $item_list = array(
 );
 $mid = $xoopsModule->mid();
 $perm_name = $xoopsModule->dirname();
-$formi = new XoopsGroupPermForm(_MA_TAD_SIGNUP_PERMISSION_SETTING, $mid, $perm_name, _MA_TAD_SIGNUP_CHECK_PERMISSIONS . '<br>', null, false);
+//標題與說明由下方頁首呈現，表單本身不重複輸出標題
+$formi = new XoopsGroupPermForm('', $mid, $perm_name, '', null, false);
 foreach ($item_list as $item_id => $item_name) {
     $formi->addItem($item_id, $item_name);
 }
+echo '<div class="mod-tad_signup ts-admin-shell">';
+echo '<div class="ts-admin-head"><div>';
+echo '<h2 class="ts-admin-title">' . htmlspecialchars(_MA_TAD_SIGNUP_PERMISSION_SETTING, ENT_QUOTES, 'UTF-8') . '</h2>';
+echo '<p class="ts-admin-desc">' . htmlspecialchars(_MA_TAD_SIGNUP_CHECK_PERMISSIONS, ENT_QUOTES, 'UTF-8') . '</p>';
+echo '</div></div>';
+echo '<section class="ts-admin-panel ts-power-panel" aria-label="' . htmlspecialchars(_MA_TAD_SIGNUP_PERMISSION_SETTING, ENT_QUOTES, 'UTF-8') . '">';
 echo $formi->render();
+echo '</section></div>';
 
 require_once __DIR__ . '/footer.php';
