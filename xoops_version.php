@@ -4,7 +4,7 @@ global $xoopsConfig;
 
 //---模組基本資訊---//
 $modversion['name'] = _MI_TAD_SIGNUP_NAME;
-// 2.1 尚未釋出；版號字串長度與 2.0 相同，靠本註解確保檔案大小改變，供同步軟體偵測更新
+// 2.1 於 2026-12-16 釋出
 $modversion['version'] = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '2.1.0-Stable' : '2.1';
 $modversion['description'] = _MI_TAD_SIGNUP_DESCRIPTION;
 $modversion['author'] = 'Tad';
@@ -16,8 +16,7 @@ $modversion['image'] = 'images/logo.png';
 $modversion['dirname'] = basename(dirname(__FILE__));
 
 //---模組狀態資訊---//
-// 2.1 尚未釋出，release_date 暫保留 2.0 釋出日，正式釋出時再更新，不填未來日期
-$modversion['release_date'] = '2024-12-12';
+$modversion['release_date'] = '2026-12-16';
 $modversion['module_website_url'] = 'https://github.com/tad0616/tad_signup';
 $modversion['module_website_name'] = 'Tad Signup GitHub';
 $modversion['module_status'] = 'release';

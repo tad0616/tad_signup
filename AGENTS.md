@@ -2,7 +2,7 @@
 
 ## 模組概述
 
-- 版本：2.1（尚未釋出）；repo：tad0616/tad_signup。部署站與同步方式尚未確認，未經使用者同意不推送、不部署。
+- 版本：2.1（2026-12-16 釋出）；repo：tad0616/tad_signup。部署站與同步方式尚未確認，未經使用者同意不推送、不部署。
 - 用途：活動報名模組。開設活動（`tad_signup_actions`，含名額、候補、報名表單欄位設定 `setup`、附檔）→ 使用者報名（`tad_signup_data`＋TadDataCenter 自訂欄位值）→ 錄取審核、通知信、名單匯出（CSV／Excel／PDF／Word／ODT／HTML）與批次匯入（CSV／Excel 預覽後匯入）。
 - 身分與權限（2026-12-16 全部 A 定案後）：活動管理/匯入/匯出限活動擁有者或模組管理員，報名限本人或活動擁有者/管理員，狀態變更改 POST＋權杖，權限 session 依目前登入者重算。`$_SESSION['can_add']` 為「可開設活動」權限（`admin/power.php` 群組權限 item 1，`interface.php` 以 `Utility::power_chk('tad_signup', '1', ...)` 判定並快取於 session）；`$_SESSION['tad_signup_adm']` 為模組管理員（`interface.php` 判定，`admin/header.php`／`admin/main.php` 進入後台時設為 true）。活動擁有者為 `tad_signup_actions.uid`，報名擁有者為 `tad_signup_data.uid`。匯出與匯入含報名者個資，權限務必在伺服器端驗證資料歸屬。
 - 重要入口與目錄：
