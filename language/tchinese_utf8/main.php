@@ -122,3 +122,4 @@ define('_MD_TAD_SIGNUP_SECTION_BASIC', '基本資料');
 define('_MD_TAD_SIGNUP_SECTION_TIME_QUOTA', '時間與名額');
 define('_MD_TAD_SIGNUP_SECTION_FIELDS', '報名欄位與發布');
 define('_MD_TAD_SIGNUP_ITEMS', '筆');
+define('_MD_TAD_SIGNUP_NEED_TADTOOLS', '此功能需要 TadTools 4.1.3 以上版本，請先升級 TadTools 模組。');

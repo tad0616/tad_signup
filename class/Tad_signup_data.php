@@ -6,7 +6,6 @@ use XoopsModules\Tadtools\BootstrapTable;
 use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\SweetAlert;
 use XoopsModules\Tadtools\TadDataCenter;
-use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Tmt;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_signup\Tad_signup_actions;
@@ -409,9 +408,9 @@ class Tad_signup_data
             }
         }
         foreach ($file_values as list($col_sn, $data_name, $data_sort, $files_sn)) {
-            $TadUpFiles = new TadUpFiles('tad_signup', '/' . $data_name);
-            $TadUpFiles->set_col('id', $col_sn);
-            $tdc_map[$col_sn][$data_name][$data_sort] = $TadUpFiles->get_file($files_sn);
+            //只取屬於這筆報名的檔案
+            $files = Tad_signup_actions::files('/' . $data_name)->item('id', $col_sn)->legacy();
+            $tdc_map[$col_sn][$data_name][$data_sort] = array_intersect_key($files, array_flip(array_map('intval', explode(',', $files_sn))));
         }
 
         //一次抓全部候補標記（col_name='data_id', data_name='tag'）

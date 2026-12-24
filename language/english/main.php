@@ -122,3 +122,4 @@ define('_MD_TAD_SIGNUP_SECTION_BASIC', 'Basic information');
 define('_MD_TAD_SIGNUP_SECTION_TIME_QUOTA', 'Schedule and quota');
 define('_MD_TAD_SIGNUP_SECTION_FIELDS', 'Form fields and publishing');
 define('_MD_TAD_SIGNUP_ITEMS', 'items');
+define('_MD_TAD_SIGNUP_NEED_TADTOOLS', 'This feature requires TadTools 4.1.3 or later. Please upgrade the TadTools module first.');

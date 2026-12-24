@@ -8,12 +8,34 @@ use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\My97DatePicker;
 use XoopsModules\Tadtools\SweetAlert;
 use XoopsModules\Tadtools\TadDataCenter;
-use XoopsModules\Tadtools\TadUpFiles;
+use XoopsModules\Tadtools\TadFiles;
+use XoopsModules\Tadtools\TadFiles\TadFilesException;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_signup\Tad_signup_data;
 
 class Tad_signup_actions
 {
+    //附件工具，下載一律由 index.php 處理（後台與匯出的靜態頁沒有下載功能）；TadTools 版本不足時提示升級
+    public static function files($subdir = '')
+    {
+        if (!class_exists(TadFiles::class)) {
+            xoops_loadLanguage('main', 'tad_signup');
+            redirect_header(XOOPS_URL . '/', 5, _MD_TAD_SIGNUP_NEED_TADTOOLS);
+        }
+
+        return TadFiles::module('tad_signup', $subdir, downloadPage: XOOPS_URL . '/modules/tad_signup/index.php');
+    }
+
+    //儲存活動的附件；有檔案不符規定時，其他檔案仍會存入，再回到活動頁說明原因
+    private static function save_files($id)
+    {
+        try {
+            self::files()->item('action_id', $id)->saveForm('upfile', maxWidth: 1280, thumbWidth: 240);
+        } catch (TadFilesException $e) {
+            redirect_header($_SERVER['PHP_SELF'] . '?id=' . (int) $id, 5, TadFiles::escape($e->getMessage()));
+        }
+    }
+
     //目前登入者 uid，未登入為 0
     public static function current_uid()
     {
@@ -153,9 +175,7 @@ class Tad_signup_actions
         $CkEditor = new CkEditor('tad_signup', 'detail', $detail);
         $xoopsTpl->assign('editor', $CkEditor->render());
 
-        $TadUpFiles = new TadUpFiles('tad_signup');
-        $TadUpFiles->set_col('action_id', $id);
-        $xoopsTpl->assign('upform', $TadUpFiles->upform(true, 'upfile'));
+        $xoopsTpl->assign('upform', self::files()->item('action_id', $id ?: '')->form('upfile'));
     }
 
     //讀取並驗證活動表單欄位（明確白名單，不展開 $_POST；uid 不取自表單）
@@ -207,9 +227,7 @@ class Tad_signup_actions
 
         $id = $xoopsDB->getInsertId();
 
-        $TadUpFiles = new TadUpFiles('tad_signup');
-        $TadUpFiles->set_col('action_id', $id);
-        $TadUpFiles->upload_file('upfile', '1280', '240', '', null, true);
+        self::save_files($id);
 
         return $id;
     }
@@ -283,9 +301,7 @@ class Tad_signup_actions
         WHERE `id` = ?';
         Utility::query($sql, 'ssssisiii', [$title, $detail, $action_date, $end_date, $number, $setup, $enable, $candidate, (int) $action['id']]);
 
-        $TadUpFiles = new TadUpFiles('tad_signup');
-        $TadUpFiles->set_col('action_id', (int) $action['id']);
-        $TadUpFiles->upload_file('upfile', '1280', '240', '', null, true);
+        self::save_files((int) $action['id']);
         return (int) $action['id'];
     }
 
@@ -303,9 +319,8 @@ class Tad_signup_actions
             redirect_header($_SERVER['PHP_SELF'], 3, _MD_TAD_SIGNUP_ACTION_NOT_FOUND);
         }
 
-        $TadUpFiles = new TadUpFiles('tad_signup');
-        $TadUpFiles->set_col('action_id', (int) $action['id']);
-        $TadUpFiles->del_files();
+        //前面已確認可以刪除活動，其他人上傳的附件也一併刪除
+        self::files()->item('action_id', (int) $action['id'])->deleteAll(force: true);
     }
 
     //以流水號取得某筆資料，查無資料回傳 null
@@ -336,9 +351,8 @@ class Tad_signup_actions
             //標題為純文字，由樣板 |escape 跳脫（匯出端各自跳脫），此處不預先編碼避免雙重編碼
         }
 
-        $TadUpFiles = new TadUpFiles('tad_signup');
-        $TadUpFiles->set_col('action_id', $id);
-        $data['files'] = $TadUpFiles->show_files('upfile');
+        //區塊也會呼叫此方法，TadTools 版本不足時只是不顯示附件，避免首頁不斷重新導向
+        $data['files'] = class_exists(TadFiles::class) ? self::files()->item('action_id', $id)->render('thumb') : '';
 
         return $data;
     }

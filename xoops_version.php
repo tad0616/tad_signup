@@ -5,7 +5,7 @@ global $xoopsConfig;
 //---模組基本資訊---//
 $modversion['name'] = _MI_TAD_SIGNUP_NAME;
 // 2.1 於 2026-12-16 釋出
-$modversion['version'] = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '2.1.0-Stable' : '2.1';
+$modversion['version'] = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '2.2.0-Stable' : '2.2';
 $modversion['description'] = _MI_TAD_SIGNUP_DESCRIPTION;
 $modversion['author'] = 'Tad';
 $modversion['credits'] = '';
@@ -24,8 +24,8 @@ $modversion['author_website_url'] = 'https://tad0616.net';
 $modversion['author_website_name'] = _MI_TAD_SIGNUP_AUTHOR_WEBSITE_NAME;
 $modversion['min_php'] = 8.3;
 $modversion['min_xoops'] = '2.5.11';
-//模組用到 Utility::query() 等 API，未逐版核定最低版本，保守以現行 4.12 為準
-$modversion['min_tadtools'] = '4.12';
+//附件功能使用 TadFiles，需要 TadTools 4.1.3
+$modversion['min_tadtools'] = '4.1.3';
 //Excel 匯入匯出改用 tad_base 的 phpoffice/phpspreadsheet
 $modversion['min_tad_base'] = '1.0';
 

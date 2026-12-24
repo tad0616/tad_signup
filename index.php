@@ -1,6 +1,5 @@
 <?php
 use Xmf\Request;
-use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_signup\Tad_signup_actions;
 use XoopsModules\Tad_signup\Tad_signup_data;
@@ -25,8 +24,7 @@ if (!in_array($file, ['pdf', 'word', 'odt'], true)) {
 /*-----------執行動作判斷區----------*/
 switch ($op) {
     case "tufdl":
-        $TadUpFiles = new TadUpFiles('tad_signup');
-        $TadUpFiles->add_file_counter($files_sn);
+        Tad_signup_actions::files()->downloadOrRedirect($files_sn);
         exit;
 
     //新增活動表單
