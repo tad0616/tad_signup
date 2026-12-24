@@ -26,6 +26,20 @@ class Tad_signup_actions
         return TadFiles::module('tad_signup', $subdir, downloadPage: XOOPS_URL . '/modules/tad_signup/index.php');
     }
 
+    //下載附件；停用活動的附件僅擁有者／管理員可下載，規則與 show() 相同
+    public static function download($files_sn)
+    {
+        $files = self::files();
+        $file  = $files->find((int) $files_sn);
+        if ($file && 'action_id' === $file->itemName) {
+            $action = self::get($file->itemSn);
+            if (empty($action['enable']) && !self::can_manage($action)) {
+                redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+            }
+        }
+        $files->downloadOrRedirect((int) $files_sn);
+    }
+
     //儲存活動的附件；有檔案不符規定時，其他檔案仍會存入，再回到活動頁說明原因
     private static function save_files($id)
     {

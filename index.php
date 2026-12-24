@@ -24,7 +24,7 @@ if (!in_array($file, ['pdf', 'word', 'odt'], true)) {
 /*-----------執行動作判斷區----------*/
 switch ($op) {
     case "tufdl":
-        Tad_signup_actions::files()->downloadOrRedirect($files_sn);
+        Tad_signup_actions::download($files_sn);
         exit;
 
     //新增活動表單

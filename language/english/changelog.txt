@@ -4,6 +4,7 @@ Tad Signup 2.2 (unreleased)
 2. When a file is not accepted, the event is still saved and the message says which file has the problem
 3. Fixed attachments that could not be downloaded from the event page in the administration area and from exported static event pages; static pages exported earlier need to be exported again
 4. Fixed attachments uploaded by other people being left behind when an event is deleted
+5. Attachments of disabled events can only be downloaded by the event owner and administrators
 
 Tad Signup 2.1 (released on 2026-12-16)
 ====================================
