@@ -19,6 +19,12 @@ class Tad_signup_actions
     public static function files($subdir = '')
     {
         if (!class_exists(TadFiles::class)) {
+            $autoloader = XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+            if (is_file($autoloader)) {
+                require $autoloader;
+            }
+        }
+        if (!class_exists(TadFiles::class)) {
             xoops_loadLanguage('main', 'tad_signup');
             redirect_header(XOOPS_URL . '/', 5, _MD_TAD_SIGNUP_NEED_TADTOOLS);
         }
@@ -366,6 +372,12 @@ class Tad_signup_actions
         }
 
         //區塊也會呼叫此方法，TadTools 版本不足時只是不顯示附件，避免首頁不斷重新導向
+        if (!class_exists(TadFiles::class)) {
+            $autoloader = XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+            if (is_file($autoloader)) {
+                require $autoloader;
+            }
+        }
         $data['files'] = class_exists(TadFiles::class) ? self::files()->item('action_id', $id)->render('thumb') : '';
 
         return $data;
