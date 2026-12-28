@@ -5,7 +5,7 @@ global $xoopsConfig;
 //---模組基本資訊---//
 $modversion['name'] = _MI_TAD_SIGNUP_NAME;
 // 2.2 於 2026-12-24 釋出
-$modversion['version'] = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '2.2.2-Stable' : '2.22';
+$modversion['version'] = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '2.2.1-Stable' : '2.21';
 $modversion['description'] = _MI_TAD_SIGNUP_DESCRIPTION;
 $modversion['author'] = 'Tad';
 $modversion['credits'] = '';
@@ -16,8 +16,9 @@ $modversion['image'] = 'images/logo.png';
 $modversion['dirname'] = basename(dirname(__FILE__));
 
 //---模組狀態資訊---//
-$modversion['release_date'] = '2026-12-27'; // release: 2026-12-27 v2.2.1
+$modversion['release_date'] = '2026-12-28'; // release: 2026-12-28 v2.21
 $modversion['module_website_url'] = 'https://github.com/tad0616/tad_signup';
+$modversion['module_github_repository'] = 'tad0616/' . basename(__DIR__);
 $modversion['module_website_name'] = 'Tad Signup GitHub';
 $modversion['module_status'] = 'release';
 $modversion['author_website_url'] = 'https://tad0616.net';
