@@ -1,11 +1,14 @@
 <?php
 defined('XOOPS_ROOT_PATH') || exit('Restricted access');
 
-if (!class_exists('XoopsModules\\Tadtools\\Utility')) {
-    require XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
-}
-
 use XoopsModules\Tadtools\Utility;
+
+if (!class_exists('XoopsModules\Tadtools\Utility') && defined('XOOPS_ROOT_PATH') && file_exists(XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php')) {
+    require_once XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+}
+if (file_exists(dirname(__DIR__) . '/preloads/autoloader.php')) {
+    require_once dirname(__DIR__) . '/preloads/autoloader.php';
+}
 
 //搜尋程式（綁定參數、andor 允許清單、停用活動不可搜、LIKE 萬用字元跳脫）
 function tad_signup_search($queryarray, $andor, $limit, $offset, $userid)

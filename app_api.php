@@ -3,7 +3,12 @@ use Xmf\Request;
 use XoopsModules\Tad_signup\Tad_signup_api;
 
 require_once dirname(dirname(__DIR__)) . '/mainfile.php';
-
+if (!class_exists('XoopsModules\Tadtools\Utility') && defined('XOOPS_ROOT_PATH') && file_exists(XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php')) {
+    require_once XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+}
+if (file_exists(__DIR__ . '/preloads/autoloader.php')) {
+    require_once __DIR__ . '/preloads/autoloader.php';
+}
 /*-----------執行動作判斷區----------*/
 $op = Request::getString('op');
 $token = Request::getString('token');

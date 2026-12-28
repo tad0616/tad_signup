@@ -1,6 +1,11 @@
 <?php
 use XoopsModules\Tadtools\Utility;
-
+if (!class_exists('XoopsModules\Tadtools\Utility') && defined('XOOPS_ROOT_PATH') && file_exists(XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php')) {
+    require_once XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+}
+if (file_exists(__DIR__ . '/preloads/autoloader.php')) {
+    require_once __DIR__ . '/preloads/autoloader.php';
+}
 //權限依目前登入者每次重算並綁定 uid，避免登入切換／權限變更／後台進入後殘留舊權限
 $now_uid = (isset($xoopsUser) && is_object($xoopsUser)) ? (int) $xoopsUser->uid() : 0;
 $_SESSION['tad_signup_perm_uid'] = $now_uid;

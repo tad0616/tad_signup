@@ -5,7 +5,7 @@ global $xoopsConfig;
 //---模組基本資訊---//
 $modversion['name'] = _MI_TAD_SIGNUP_NAME;
 // 2.2 於 2026-12-24 釋出
-$modversion['version'] = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '2.2.1-Stable' : '2.21';
+$modversion['version'] = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '2.2.2-Stable' : '2.22';
 $modversion['description'] = _MI_TAD_SIGNUP_DESCRIPTION;
 $modversion['author'] = 'Tad';
 $modversion['credits'] = '';
